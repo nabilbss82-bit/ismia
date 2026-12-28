@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اسـمـيـة (ISMIA) — من النواة إلى الشبكة</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo, Tajawal, Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Cairo', 'system-ui', 'sans-serif'],
+                        body: ['Tajawal', 'Cairo', 'system-ui', 'sans-serif'],
+                        quran: ['Amiri', 'serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Tajawal', 'Cairo', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .font-display { font-family: 'Cairo', system-ui, sans-serif; }
+        .font-quran { font-family: 'Amiri', serif; }
+        .ltr-text { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+        .stage-enter { animation: stageFadeIn 0.3s ease-out forwards; }
+        @keyframes stageFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .shake { animation: shakeAnim 0.38s ease-in-out; }
+        @keyframes shakeAnim {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .rule-glow { box-shadow: 0 0 22px -4px rgba(16, 185, 129, 0.28); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center font-display font-extrabold text-xl shadow-sm">
+                    إ
+                </div>
+                <div>
+                    <h1 class="font-display font-extrabold text-base sm:text-lg leading-tight text-slate-900">
+                        اسـمـيـة <span class="text-emerald-600 font-bold text-sm">(ISMIA)</span>
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500 leading-none">من النواة إلى الشبكة • 8 مواد • 40 درساً</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" id="btn-open-student"
+                    class="px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition active:scale-95 flex items-center gap-1.5 max-w-[180px] sm:max-w-[260px]">
+                    <span>👤</span>
+                    <span id="header-student-label" class="truncate">تغيير التلميذ</span>
+                </button>
+                <button type="button" id="btn-open-about"
+                    class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition active:scale-95 flex items-center gap-1.5">
+                    <span>📖</span>
+                    <span class="hidden sm:inline">عن المشروع</span>
+                </button>
+                <button type="button" id="btn-open-researcher"
+                    class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 transition active:scale-95 flex items-center gap-1.5">
+                    <span>📊</span>
+                    <span class="hidden sm:inline">وضع الباحث</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace (Direct to Subject Tracks -> Lessons -> 4-Stage Workspace) -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-4 space-y-4">
+        <div id="track-tabs" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"></div>
+
+        <section class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-2">
+            <div class="flex items-center justify-between">
+                <span id="active-track-label" class="font-display font-bold text-xs sm:text-sm text-slate-700"></span>
+                <span id="active-lesson-title" class="text-[11px] sm:text-xs font-bold text-emerald-700"></span>
+            </div>
+            <div id="topic-pills" class="flex flex-wrap gap-1.5"></div>
+        </section>
+
+        <section class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="progress-bar-fill" class="h-full bg-gradient-to-l from-emerald-500 to-teal-600 transition-all duration-300" style="width: 25%"></div>
+                </div>
+                <span id="live-timer" class="font-mono text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">00:00</span>
+            </div>
+            <div id="stage-stepper" class="grid grid-cols-4 gap-1.5"></div>
+        </section>
+
+        <div id="feedback-banner" class="hidden rounded-2xl border px-4 py-2.5 text-sm font-bold text-center transition"></div>
+        <div id="stage-container" class="space-y-4"></div>
+    </main>
+
+    <!-- Modal: Student Identification Gate -->
+    <div id="student-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-emerald-200 space-y-4">
+            <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h2 class="font-display font-extrabold text-lg text-slate-900 flex items-center gap-2">
+                        <span>👤</span>
+                        <span>تسجيل التلميذ قبل المشاركة</span>
+                    </h2>
+                    <p class="text-xs text-slate-500">أدخل اسمك الكامل وقسمك لتمييز نتائجك في لوحة الباحث وملف CSV.</p>
+                </div>
+                <button type="button" id="btn-close-student" class="hidden w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+
+            <form id="student-form" class="space-y-3" novalidate>
+                <div>
+                    <label for="input-full-name" class="block text-xs font-bold text-slate-700 mb-1">الاسم واللقب</label>
+                    <input id="input-full-name" type="text" required placeholder="مثال: أمين بن علي"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm font-medium bg-slate-50 focus:bg-white">
+                </div>
+                <div>
+                    <label for="input-student-class" class="block text-xs font-bold text-slate-700 mb-1">القسم</label>
+                    <input id="input-student-class" type="text" required placeholder="مثال: 3AS علوم، 2AS آداب"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm font-medium bg-slate-50 focus:bg-white">
+                </div>
+                <p id="student-error" class="hidden text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+                    يرجى إدخال الاسم واللقب والقسم للمتابعة.
+                </p>
+
+                <div class="flex items-center justify-between gap-2 pt-2">
+                    <button type="button" id="btn-switch-student"
+                        class="px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                        تغيير التلميذ
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition active:scale-95">
+                        بدء التعلّم
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: About the Project (ONLY place for intro/philosophical rationale) -->
+    <div id="about-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border border-amber-200 space-y-5">
+            <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h2 class="font-display font-extrabold text-lg sm:text-xl text-slate-900">عن مشروع «اسـمـيـة» (ISMIA)</h2>
+                    <p class="text-xs text-slate-500">الفلسفة البيداغوجية والتأصيل المعرفي لنموذج «من النواة إلى الشبكة»</p>
+                </div>
+                <button type="button" id="btn-close-about" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+
+            <!-- Quranic Verse -->
+            <div class="bg-gradient-to-br from-amber-50 to-orange-50/40 border border-amber-200 rounded-2xl p-4 text-center space-y-2">
+                <p class="font-quran text-2xl sm:text-3xl text-amber-950 leading-relaxed">
+                    ﴿وَعَلَّمَ آدَمَ الْأَسْمَاءَ كُلَّهَا﴾
+                    <span class="text-sm font-body text-amber-700 mr-1">[البقرة: 31]</span>
+                </p>
+                <p class="text-xs sm:text-sm text-amber-900/90 leading-relaxed max-w-xl mx-auto">
+                    إشارةٌ دلاليةٌ عميقة إلى أن <strong>التسمية والتعرّف</strong> هما الوعاء الإدراكي الأول للمعنى، والمدخل الطبيعي الذي أُودع في العقل البشري لفهم الوجود وترتيبه وبناء شبكة العلاقات حوله.
+                </p>
+            </div>
+
+            <!-- 3D Rationale -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                    <div class="font-display font-bold text-emerald-800 mb-1.5">1. التأصيل المرجعي</div>
+                    <p class="text-slate-600 leading-relaxed">في اللحظة الأولى للتعليم الإنساني، لم يبدأ التكوين بقواعد مجرّدة أو نظريات معقّدة، بل بدأ بـ<strong>الاسم</strong> المرجعي الثابت.</p>
+                </div>
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                    <div class="font-display font-bold text-emerald-800 mb-1.5">2. الاكتساب الفطري للطفل</div>
+                    <p class="text-slate-600 leading-relaxed">يبدأ الطفل الصغير مساره المعرفي بـ<strong>الملاحظة</strong> ثم نطق <strong>الأسماء الملموسة</strong> في محيطه، قبل الأفعال أو الحروف أو القواعد النحوية المجرّدة.</p>
+                </div>
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                    <div class="font-display font-bold text-emerald-800 mb-1.5">3. العلوم المعرفية الحديثة</div>
+                    <p class="text-slate-600 leading-relaxed">يتوافق النموذج مع <strong>نظرية العبء المعرفي (Cognitive Load)</strong> و<strong>الشبكات الدلالية (Semantic Networks)</strong> لترسيخ الفهم عبر الروابط.</p>
+                </div>
+            </div>
+
+            <!-- 4 Stages Summary -->
+            <div class="space-y-2">
+                <h3 class="font-display font-bold text-sm text-slate-800">المراحل الأربع للنموذج:</h3>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                        <div class="font-display font-bold text-emerald-900">1. التسمية والتعرّف</div>
+                        <div class="text-slate-600 mt-1">تثبيت النواة الإدراكية المألوفة وخفض الرهبة.</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+                        <div class="font-display font-bold text-teal-900">2. التشعّب الدلالي</div>
+                        <div class="text-slate-600 mt-1">ربط كل اسم بخصائصه ودلالاته السياقية.</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+                        <div class="font-display font-bold text-indigo-900">3. استكشاف العلاقات</div>
+                        <div class="text-slate-600 mt-1">بناء روابط منطقية تُستنتَج منها القاعدة تلقائياً.</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                        <div class="font-display font-bold text-amber-900">4. التطبيق والإسقاط</div>
+                        <div class="text-slate-600 mt-1">توظيف الشبكة في موقف واقعي مع تقييم خفي.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Researcher Mode Analytics -->
+    <div id="researcher-modal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-indigo-200 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h2 class="font-display font-extrabold text-lg sm:text-xl text-slate-900 flex items-center gap-2">
+                        <span>📊</span>
+                        <span>وضع الباحث والأستاذ (التقييم الخفي)</span>
+                    </h2>
+                    <p class="text-xs text-slate-500">تتبّع لحظي لمؤشرات الاستيعاب والأداء عبر جميع المواد الـ 8 والدروس الـ 40</p>
+                </div>
+                <button type="button" id="btn-close-researcher" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+                    <div class="text-xs text-emerald-700 font-bold">الدروس المكتملة</div>
+                    <div id="kpi-completed" class="font-display font-extrabold text-2xl text-emerald-900">0</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                    <div class="text-xs text-slate-500 font-bold">متوسط الزمن</div>
+                    <div id="kpi-avg-time" class="font-mono font-extrabold text-2xl text-slate-800">00:00</div>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+                    <div class="text-xs text-amber-700 font-bold">إجمالي الأخطاء</div>
+                    <div id="kpi-errors" class="font-display font-extrabold text-2xl text-amber-900">0</div>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3">
+                    <div class="text-xs text-indigo-700 font-bold">دقة المحاولة الأولى (م4)</div>
+                    <div id="kpi-accuracy" class="font-display font-extrabold text-2xl text-indigo-900">—</div>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto border border-slate-200 rounded-2xl max-h-72 overflow-y-auto">
+                <table class="w-full text-xs sm:text-sm text-right border-collapse">
+                    <thead class="sticky top-0 bg-slate-50">
+                        <tr class="text-slate-600 border-b border-slate-200">
+                            <th class="p-2.5 font-display font-bold">الاسم واللقب</th>
+                            <th class="p-2.5 font-display font-bold">القسم</th>
+                            <th class="p-2.5 font-display font-bold">المادة</th>
+                            <th class="p-2.5 font-display font-bold">الدرس</th>
+                            <th class="p-2.5 font-display font-bold">الزمن (ث)</th>
+                            <th class="p-2.5 font-display font-bold">المحاولات</th>
+                            <th class="p-2.5 font-display font-bold">الأخطاء</th>
+                            <th class="p-2.5 font-display font-bold">دقة م4</th>
+                            <th class="p-2.5 font-display font-bold">الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="analytics-table-body" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <button type="button" id="btn-reset-all"
+                    class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 transition">
+                    إعادة ضبط البيانات
+                </button>
+                <button type="button" id="btn-export-csv"
+                    class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition active:scale-95 flex items-center gap-2">
+                    <span>⬇️</span>
+                    <span>تصدير CSV (UTF-8)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-auto py-3 text-center text-[11px] text-slate-400 border-t border-slate-200/70 bg-white">
+        مشروع «اسـمـيـة» (ISMIA) — معمارية بيداغوجية توليدية عابرة للتخصصات
+    </footer>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const STAGE_LABELS = ['1. التسمية', '2. المعاني', '3. العلاقات', '4. التطبيق'];
+
+            // ===========================
+            // 8 High School Subjects × 5 Complete Lessons = 40 Interactive Lessons
+            // ===========================
+            const TRACKS = [
+                {
+                    id: 'italian', name: 'الإيطالية', fullName: 'اللغة الإيطالية', icon: '🇮🇹', isLtr: true,
+                    topics: [
+                        {
+                            id: 'it_1', title: '1. الصفات والمطابقة',
+                            stage1: [
+                                { id: 'n1', icon: '👦', label: 'un ragazzo', meaning: 'شاب' },
+                                { id: 'n2', icon: '🏠', label: 'una casa', meaning: 'منزل' },
+                                { id: 'n3', icon: '📘', label: 'un libro', meaning: 'كتاب' },
+                                { id: 'n4', icon: '☕', label: 'un caffè', meaning: 'قهوة' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '👦', label: 'un ragazzo', tags: ['alto (طويل)', 'simpatico (لطيف)'] },
+                                { id: 'n2', icon: '🏠', label: 'una casa', tags: ['grande (كبيرة)', 'nuova (جديدة)'] },
+                                { id: 'n3', icon: '📘', label: 'un libro', tags: ['interessante (ممتع)', 'vecchio (قديم)'] },
+                                { id: 'n4', icon: '☕', label: 'un caffè', tags: ['caldo (ساخن)', 'dolce (حلو)'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر المطابقة الصحيحة بين الاسم والصفة:',
+                                items: [
+                                    { id: 'p1', q: 'un ragazz<strong>o</strong> alt___ ⟷ una ragazz<strong>a</strong> alt___', options: ['alto / alta', 'alti / alte'], ans: 'alto / alta', res: 'un ragazzo alto ⟷ una ragazza alta' },
+                                    { id: 'p2', q: 'i ragazz<strong>i</strong> alt___ ⟷ le ragazz<strong>e</strong> alt___', options: ['alto / alta', 'alti / alte'], ans: 'alti / alte', res: 'i ragazzi alti ⟷ le ragazze alte' }
+                                ],
+                                ruleTitle: 'القاعدة المستنتَجة (Accordo):',
+                                ruleBody: 'تطابق الصفةُ الاسمَ في الجنس والعدد (-o مذكر مفرد، -a مؤنث مفرد، -i جمع مذكر، -e جمع مؤنث).'
+                            },
+                            stage4: {
+                                prompt: 'أنت في مقهى بإيطاليا وتريد طلب «قهوة ساخنة وحلوة»:',
+                                options: ['Vorrei un caffè caldo e dolce, per favore.', 'Vorrei un caffè calda e dolci, per favore.', 'Vorrei una caffè caldi e dolce, per favore.'],
+                                ans: 'Vorrei un caffè caldo e dolce, per favore.',
+                                feedback: 'ممتاز! (caffè) مذكر مفرد فطابقته (caldo) و(dolce).'
+                            }
+                        },
+                        {
+                            id: 'it_2', title: '2. أدوات التعريف',
+                            stage1: [
+                                { id: 'n1', icon: '👦', label: 'ragazzo', meaning: 'ساكن عادي' },
+                                { id: 'n2', icon: '🏠', label: 'casa', meaning: 'مؤنث مفرد' },
+                                { id: 'n3', icon: '🎒', label: 'studente', meaning: 's + ساكن' },
+                                { id: 'n4', icon: '🤝', label: 'amico', meaning: 'حرف متحرك' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '👦', label: 'ragazzo', tags: ['مذكر مفرد', 'il'] },
+                                { id: 'n2', icon: '🏠', label: 'casa', tags: ['مؤنث مفرد', 'la'] },
+                                { id: 'n3', icon: '🎒', label: 'studente', tags: ['s + ساكن', 'lo'] },
+                                { id: 'n4', icon: '🤝', label: 'amico', tags: ['حرف متحرك', 'l\''] }
+                            ],
+                            stage3: {
+                                prompt: 'اربط كل اسم بأداة التعريف المناسبة:',
+                                items: [
+                                    { id: 'p1', q: '___ ragazzo / ___ casa', options: ['il / la', 'lo / l\''], ans: 'il / la', res: 'il ragazzo / la casa' },
+                                    { id: 'p2', q: '___ studente / ___ amico', options: ['il / la', 'lo / l\''], ans: 'lo / l\'', res: 'lo studente / l\'amico' }
+                                ],
+                                ruleTitle: 'القاعدة المستنتَجة (Articoli determinativi):',
+                                ruleBody: 'نستخدم (il) للمذكر الساكن العادي، (lo) مع (s+ساكن/z)، (l\') مع المتحرك، و(la) للمؤنث الساكن.'
+                            },
+                            stage4: {
+                                prompt: 'كيف تقول «الطالب يتحدث مع الصديق»؟',
+                                options: ['Lo studente parla con l\'amico.', 'Il studente parla con lo amico.', 'La studente parla con il amico.'],
+                                ans: 'Lo studente parla con l\'amico.',
+                                feedback: 'أحسنت! (lo studente) و(l\'amico) هو الاستخدام الدقيق.'
+                            }
+                        },
+                        {
+                            id: 'it_3', title: '3. الماضي القريب',
+                            stage1: [
+                                { id: 'n1', icon: '🤲', label: 'avere', meaning: 'مساعد المتعدي' },
+                                { id: 'n2', icon: '🚶', label: 'essere', meaning: 'مساعد الحركة' },
+                                { id: 'n3', icon: '🧩', label: 'participio', meaning: 'اسم المفعول' },
+                                { id: 'n4', icon: '📅', label: 'ieri', meaning: 'البارحة' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🤲', label: 'avere', tags: ['ho mangiato', 'بلا مطابقة'] },
+                                { id: 'n2', icon: '🚶', label: 'essere', tags: ['sono andato/a', 'يطابق الفاعل'] },
+                                { id: 'n3', icon: '🧩', label: 'participio', tags: ['-are ⟶ -ato', '-ere/-ire ⟶ -uto/-ito'] },
+                                { id: 'n4', icon: '📅', label: 'ieri', tags: ['ماضٍ منتهٍ', 'قريب'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر التركيب الصحيح للماضي القريب:',
+                                items: [
+                                    { id: 'p1', q: 'فعل حركة (andare - مؤنث):', options: ['sono andata', 'ho andato'], ans: 'sono andata', res: 'Ieri sono andata a Roma.' },
+                                    { id: 'p2', q: 'فعل متعدٍ (mangiare):', options: ['ho mangiato', 'sono mangiato'], ans: 'ho mangiato', res: 'Ieri ho mangiato la pizza.' }
+                                ],
+                                ruleTitle: 'القاعدة المستنتَجة (Passato prossimo):',
+                                ruleBody: 'الماضي القريب = (avere أو essere) + اسم المفعول. مع (essere) تجب مطابقة اسم المفعول للفاعل.'
+                            },
+                            stage4: {
+                                prompt: 'كيف تقول «سارة ذهبت إلى روما البارحة»؟',
+                                options: ['Ieri Sara è andata a Roma.', 'Ieri Sara ha andato a Roma.', 'Ieri Sara è andato a Roma.'],
+                                ans: 'Ieri Sara è andata a Roma.',
+                                feedback: 'رائع! (andare) يأخذ (essere) و(andata) طابقت (Sara).'
+                            }
+                        },
+                        {
+                            id: 'it_4', title: '4. الطلب بأدب',
+                            stage1: [
+                                { id: 'n1', icon: '☕', label: 'Vorrei', meaning: 'أودّ' },
+                                { id: 'n2', icon: '🙋', label: 'Potrei', meaning: 'هل يمكنني' },
+                                { id: 'n3', icon: '🎩', label: 'Mi scusi', meaning: 'معذرةً (رسمي)' },
+                                { id: 'n4', icon: '🙏', label: 'Per favore', meaning: 'من فضلك' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '☕', label: 'Vorrei', tags: ['بديل لطيف للأمر', 'في المقهى'] },
+                                { id: 'n2', icon: '🙋', label: 'Potrei', tags: ['طلب إذن', 'Condizionale'] },
+                                { id: 'n3', icon: '🎩', label: 'Mi scusi', tags: ['صيغة الاحترام Lei', 'رسمي'] },
+                                { id: 'n4', icon: '🙏', label: 'Per favore', tags: ['مؤشر أدب', 'ختام الطلب'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر الصيغة الملائمة للسياق:',
+                                items: [
+                                    { id: 'p1', q: 'طلب قهوة من النادل:', options: ['Vorrei un caffè, per favore.', 'Dammi un caffè!'], ans: 'Vorrei un caffè, per favore.', res: 'Vorrei un caffè, per favore.' },
+                                    { id: 'p2', q: 'سؤال أستاذ:', options: ['Mi scusi, potrei farle una domanda?', 'Senti, posso chiederti?'], ans: 'Mi scusi, potrei farle una domanda?', res: 'Mi scusi, potrei farle una domanda?' }
+                                ],
+                                ruleTitle: 'القاعدة التداولية (Cortesia):',
+                                ruleBody: 'لتلطيف الطلب في الإيطالية نستخدم صيغة الشرط (Vorrei / Potrei) مع الاحترام (Lei).'
+                            },
+                            stage4: {
+                                prompt: 'أنت أمام موظف جامعة وتريد طلب استمارة بأدب:',
+                                options: ['Mi scusi, vorrei un modulo, per favore.', 'Dammi subito un modulo!', 'Ehi, hai un modulo?'],
+                                ans: 'Mi scusi, vorrei un modulo, per favore.',
+                                feedback: 'ممتاز! استخدام مثالي لصيغة الأدب والاحترام.'
+                            }
+                        },
+                        {
+                            id: 'it_5', title: '5. حروف الجر البسيطة',
+                            stage1: [
+                                { id: 'n1', icon: '📍', label: 'a', meaning: 'إلى/في (مدينة)' },
+                                { id: 'n2', icon: '🇮🇹', label: 'in', meaning: 'في/إلى (بلد)' },
+                                { id: 'n3', icon: '⬅️', label: 'da', meaning: 'مِن (مصدر)' },
+                                { id: 'n4', icon: '🤝', label: 'con', meaning: 'مع (رفقة)' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '📍', label: 'a', tags: ['a Roma', 'a casa / a scuola'] },
+                                { id: 'n2', icon: '🇮🇹', label: 'in', tags: ['in Italia', 'in treno'] },
+                                { id: 'n3', icon: '⬅️', label: 'da', tags: ['vengo da Algeri', 'dal medico'] },
+                                { id: 'n4', icon: '🤝', label: 'con', tags: ['con gli amici', 'الرفقة'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر حرف الجر المناسب:',
+                                items: [
+                                    { id: 'p1', q: 'Vado ___ Roma / ___ Italia', options: ['a / in', 'in / a'], ans: 'a / in', res: 'a Roma (مدينة) / in Italia (بلد)' },
+                                    { id: 'p2', q: 'Vengo ___ Algeri ___ un amico', options: ['da / con', 'con / da'], ans: 'da / con', res: 'da Algeri con un amico' }
+                                ],
+                                ruleTitle: 'القاعدة المستنتَجة (Preposizioni):',
+                                ruleBody: '(a) مع المدن، (in) مع البلدان ووسائل النقل، (da) للمصدر، و(con) للرفقة.'
+                            },
+                            stage4: {
+                                prompt: 'أكمل: «أذهب إلى إيطاليا بالقطار مع أخي»',
+                                options: ['Vado in Italia in treno con mio fratello.', 'Vado a Italia da treno a mio fratello.', 'Vado da Italia con treno in mio fratello.'],
+                                ans: 'Vado in Italia in treno con mio fratello.',
+                                feedback: 'رائع! (in Italia) و(in treno) و(con).'
+                            }
+                        }
+                    ]
+                },
+                {
+                    id: 'science', name: 'العلوم', fullName: 'العلوم الطبيعية', icon: '🌱', isLtr: false,
+                    topics: [
+                        {
+                            id: 'sci_1', title: '1. التركيب الضوئي',
+                            stage1: [
+                                { id: 'n1', icon: '🌿', label: 'نبتة خضراء', meaning: 'كائن منتِج' },
+                                { id: 'n2', icon: '☀️', label: 'شمس', meaning: 'مصدر ضوء' },
+                                { id: 'n3', icon: '💧', label: 'ماء', meaning: 'من الجذور' },
+                                { id: 'n4', icon: '🌬️', label: 'هواء', meaning: 'غازات' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🌿', label: 'نبتة خضراء', tags: ['اليخضور', 'مصنع الغذاء'] },
+                                { id: 'n2', icon: '☀️', label: 'شمس', tags: ['طاقة ضوئية', 'شرط التفاعل'] },
+                                { id: 'n3', icon: '💧', label: 'ماء', tags: ['من التربة', 'للأوراق'] },
+                                { id: 'n4', icon: '🌬️', label: 'هواء', tags: ['CO₂ مدخل', 'O₂ مخرج'] }
+                            ],
+                            stage3: {
+                                prompt: 'أكمل سلسلة مصنع الورقة الخضراء:',
+                                items: [
+                                    { id: 'p1', q: 'مدخلات التفاعل:', options: ['ماء + CO₂ + ضوء', 'سكر + أكسجين'], ans: 'ماء + CO₂ + ضوء', res: 'ماء + CO₂ + ضوء' },
+                                    { id: 'p2', q: 'مخرجات التفاعل:', options: ['غذاء + O₂', 'فحم + بخار'], ans: 'غذاء + O₂', res: 'سكر + أكسجين (O₂)' }
+                                ],
+                                ruleTitle: 'المعادلة المستنتَجة:',
+                                ruleBody: 'ماء + CO₂ + ضوء الشمس (بوجود اليخضور) ⟶ غذاء (جلوكوز) + غاز الأكسجين (O₂).'
+                            },
+                            stage4: {
+                                prompt: 'وُضعت نبتة في غرفة مظلمة وسُقيت بالماء، لكنها ذبلت. لماذا؟',
+                                options: ['انقطع الضوء فتعطّل إنتاج الغذاء.', 'السقاية تمنع النمو.', 'النبتة لا تحتاج الهواء.'],
+                                ans: 'انقطع الضوء فتعطّل إنتاج الغذاء.',
+                                feedback: 'صحيح! الضوء هو الطاقة المشغّلة للتفاعل.'
+                            }
+                        },
+                        {
+                            id: 'sci_2', title: '2. حالات المادة',
+                            stage1: [
+                                { id: 'n1', icon: '🧊', label: 'صلبة', meaning: 'شكل ثابت' },
+                                { id: 'n2', icon: '💧', label: 'سائلة', meaning: 'شكل الإناء' },
+                                { id: 'n3', icon: '💨', label: 'غازية', meaning: 'منتشرة' },
+                                { id: 'n4', icon: '🔥', label: 'حرارة', meaning: 'عامل التغيير' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🧊', label: 'صلبة', tags: ['جزيئات متراصّة', 'جليد'] },
+                                { id: 'n2', icon: '💧', label: 'سائلة', tags: ['متقاربة مرنة', 'ماء'] },
+                                { id: 'n3', icon: '💨', label: 'غازية', tags: ['متباعدة', 'بخار'] },
+                                { id: 'n4', icon: '🔥', label: 'حرارة', tags: ['تسخين: انصهار/تبخر', 'تبريد: تكاثف/تجمد'] }
+                            ],
+                            stage3: {
+                                prompt: 'اربط التحوّل الفيزيائي:',
+                                items: [
+                                    { id: 'p1', q: 'صلبة + حرارة ⟶ سائلة:', options: ['انصهار', 'تجمد'], ans: 'انصهار', res: 'انصهار' },
+                                    { id: 'p2', q: 'سائلة + حرارة ⟶ غازية:', options: ['تبخر', 'تكاثف'], ans: 'تبخر', res: 'تبخر' }
+                                ],
+                                ruleTitle: 'القاعدة المستنتَجة:',
+                                ruleBody: 'اكتساب الحرارة يزيد حركة الجزيئات (صلب←سائل←غاز) وفقدانها يعيدها للتماسك.'
+                            },
+                            stage4: {
+                                prompt: 'قطرات الماء على المرآة الباردة بعد حمام ساخن ناتجة عن:',
+                                options: ['تكاثف البخار إلى سائل.', 'انصهار المرآة.', 'تجمد الماء.'],
+                                ans: 'تكاثف البخار إلى سائل.',
+                                feedback: 'أحسنت! فقد البخار حرارته فتكاثف.'
+                            }
+                        },
+                        {
+                            id: 'sci_3', title: '3. الانقسام المتساوي',
+                            stage1: [
+                                { id: 'n1', icon: '🧫', label: 'خلية أم', meaning: '2n صبغيات' },
+                                { id: 'n2', icon: '🧬', label: 'صبغيات', meaning: 'معلومة وراثية' },
+                                { id: 'n3', icon: '🕸️', label: 'مغزل لالوني', meaning: 'خيوط سحب' },
+                                { id: 'n4', icon: '♊', label: 'خليتان بنتان', meaning: 'مطابقتان للأم' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🧫', label: 'خلية أم', tags: ['تضاعف ADN', 'بداية النمو'] },
+                                { id: 'n2', icon: '🧬', label: 'صبغيات', tags: ['استواء', 'انفصال الكروماتيدات'] },
+                                { id: 'n3', icon: '🕸️', label: 'مغزل لالوني', tags: ['يجذب الصبغيات', 'نحو القطبين'] },
+                                { id: 'n4', icon: '♊', label: 'خليتان بنتان', tags: ['نفس الصيغة 2n', 'تجديد الأنسجة'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر المفهوم الصحيح:',
+                                items: [
+                                    { id: 'p1', q: 'انفصال الكروماتيدات يحدث في:', options: ['المرحلة الانفصالية', 'التمهيدية'], ans: 'المرحلة الانفصالية', res: 'الانفصالية' },
+                                    { id: 'p2', q: 'ناتج انقسام خلية (2n):', options: ['خليتان (2n)', '4 خلايا (n)'], ans: 'خليتان (2n)', res: 'حفظ الصيغة الصبغية (2n)' }
+                                ],
+                                ruleTitle: 'القاعدة المستنتَجة:',
+                                ruleBody: 'يحافظ الانقسام الخيطي المتساوي على الصيغة الصبغية (2n) ويسمح بالنمو والتجديد.'
+                            },
+                            stage4: {
+                                prompt: 'خلية جلدية (2n=46) انقسمت متساوياً، كم صبغياً في كل خلية ناتجة؟',
+                                options: ['46 صبغياً.', '23 صبغياً.', '92 صبغياً.'],
+                                ans: '46 صبغياً.',
+                                feedback: 'ممتاز! العدد الصبغي ثابت (2n).'
+                            }
+                        },
+                        {
+                            id: 'sci_4', title: '4. الجهاز المناعي',
+                            stage1: [
+                                { id: 'n1', icon: '🦠', label: 'مستضد', meaning: 'جسم غريب' },
+                                { id: 'n2', icon: '🛡️', label: 'جسم مضاد', meaning: 'بروتين دفاعي' },
+                                { id: 'n3', icon: '⚪', label: 'بالعات', meaning: 'بلعمة' },
+                                { id: 'n4', icon: '🧠', label: 'ذاكرة مناعية', meaning: 'استجابة أسرع' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🦠', label: 'مستضد', tags: ['ميكروب/فيروس', 'يثير المناعة'] },
+                                { id: 'n2', icon: '🛡️', label: 'جسم مضاد', tags: ['تفرزه LB', 'ارتباط نوعي'] },
+                                { id: 'n3', icon: '⚪', label: 'بالعات', tags: ['لا نوعية', 'هضم الميكروب'] },
+                                { id: 'n4', icon: '🧠', label: 'ذاكرة مناعية', tags: ['أساس التلقيح', 'حماية دائمة'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر الرابط المناعي:',
+                                items: [
+                                    { id: 'p1', q: 'التعرف النوعي يتم عبر:', options: ['الأجسام المضادة', 'الصفائح الدموية'], ans: 'الأجسام المضادة', res: 'معقد مناعي' },
+                                    { id: 'p2', q: 'الذاكرة المناعية تمنح:', options: ['استجابة أسرع وأقوى', 'ضعف المناعة'], ans: 'استجابة أسرع وأقوى', res: 'أساس اللقاح' }
+                                ],
+                                ruleTitle: 'القاعدة المستنتَجة:',
+                                ruleBody: 'تجمع المناعة بين دفاع لا نوعي (البلعمة) ونوعي (الأجسام المضادة) وتُخزّن ذاكرة مناعية.'
+                            },
+                            stage4: {
+                                prompt: 'لماذا يحمي اللقاح الجسم عند الإصابة الفعلية؟',
+                                options: ['يكوّن ذاكرة مناعية تستجيب بسرعة.', 'يقتل البكتيريا النافعة.', 'يمنع الأجسام المضادة.'],
+                                ans: 'يكوّن ذاكرة مناعية تستجيب بسرعة.',
+                                feedback: 'صحيح! الذاكرة المناعية هي مبدأ التلقيح.'
+                            }
+                        },
+                        {
+                            id: 'sci_5', title: '5. تأثير الإنزيمات',
+                            stage1: [
+                                { id: 'n1', icon: '⚙️', label: 'إنزيم', meaning: 'وسيط حيوي' },
+                                { id: 'n2', icon: '🧱', label: 'ركيزة', meaning: 'مادة التفاعل' },
+                                { id: 'n3', icon: '🔑', label: 'موقع فعّال', meaning: 'قفل ومفتاح' },
+                                { id: 'n4', icon: '🌡️', label: 'حرارة وpH', meaning: 'شروط العمل' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '⚙️', label: 'إنزيم', tags: ['يسرّع التفاعل', 'لا يُستهلك'] },
+                                { id: 'n2', icon: '🧱', label: 'ركيزة', tags: ['مثال: نشاء', 'تتحول لناتج'] },
+                                { id: 'n3', icon: '🔑', label: 'موقع فعّال', tags: ['تأثير نوعي', 'تكامل بنيوي'] },
+                                { id: 'n4', icon: '🌡️', label: 'حرارة وpH', tags: ['مثلى 37°C', 'يتخرّب بالغليان'] }
+                            ],
+                            stage3: {
+                                prompt: 'اربط الخاصية بتفسيرها:',
+                                items: [
+                                    { id: 'p1', q: 'نوعية الإنزيم تعود إلى:', options: ['التكامل البنيوي', 'حجمه الكبير'], ans: 'التكامل البنيوي', res: 'قفل ومفتاح' },
+                                    { id: 'p2', q: 'عند الغليان (100°C):', options: ['يتخرّب الإنزيم', 'يزداد نشاطه'], ans: 'يتخرّب الإنزيم', res: 'فقدان البنية الفراغية' }
+                                ],
+                                ruleTitle: 'القاعدة المستنتَجة:',
+                                ruleBody: 'الإنزيم وسيط نوعي يعمل بالتكامل البنيوي عند حرارة وpH مثاليين.'
+                            },
+                            stage4: {
+                                prompt: 'لماذا لا يهضم الأميلاز اللعابي البروتينات؟',
+                                options: ['لأنه نوعي لا يتكامل إلا مع النشاء.', 'لأن البروتين يذوب في الماء.', 'لحرارة الفم.'],
+                                ans: 'لأنه نوعي لا يتكامل إلا مع النشاء.',
+                                feedback: 'ممتاز! النوعية الإنزيمية.'
+                            }
+                        }
+                    ]
+                },
+                {
+                    id: 'physics', name: 'الفيزياء', fullName: 'الفيزياء والكيمياء', icon: '⚡', isLtr: false,
+                    topics: [
+                        {
+                            id: 'phy_1', title: '1. قانون أوم',
+                            stage1: [
+                                { id: 'n1', icon: '🔋', label: 'توتر (U)', meaning: 'فولط V' },
+                                { id: 'n2', icon: '⚡', label: 'تيار (I)', meaning: 'أمبير A' },
+                                { id: 'n3', icon: '🛑', label: 'مقاومة (R)', meaning: 'أوم Ω' },
+                                { id: 'n4', icon: '🔌', label: 'دارة', meaning: 'مسار مغلق' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🔋', label: 'توتر (U)', tags: ['يدفع الشحنات', 'فولطمتر'] },
+                                { id: 'n2', icon: '⚡', label: 'تيار (I)', tags: ['تدفق كهربائي', 'أمبيرمتر'] },
+                                { id: 'n3', icon: '🛑', label: 'مقاومة (R)', tags: ['تعيق التيار', 'حرارة'] },
+                                { id: 'n4', icon: '🔌', label: 'دارة', tags: ['تسلسل/تفرع', 'طاقة'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر العلاقة الفيزيائية:',
+                                items: [
+                                    { id: 'p1', q: 'قانون أوم:', options: ['U = R × I', 'U = R + I'], ans: 'U = R × I', res: 'U = R × I' },
+                                    { id: 'p2', q: 'زيادة المقاومة عند ثبوت التوتر تجعل التيار:', options: ['ينقص', 'يزداد'], ans: 'ينقص', res: 'I = U / R' }
+                                ],
+                                ruleTitle: 'قانون أوم:',
+                                ruleBody: 'التوتر بين طرفي ناقل أومي يساوي جداء المقاومة في شدة التيار: U = R × I.'
+                            },
+                            stage4: {
+                                prompt: 'مقاومة 10Ω يمر فيها تيار 2A. ما قيمة التوتر U؟',
+                                options: ['20 V', '5 V', '12 V'],
+                                ans: '20 V',
+                                feedback: 'صحيح! U = 10 × 2 = 20 V.'
+                            }
+                        },
+                        {
+                            id: 'phy_2', title: '2. موازنة المعادلات',
+                            stage1: [
+                                { id: 'n1', icon: '🧪', label: 'متفاعلات', meaning: 'قبل التحول' },
+                                { id: 'n2', icon: '✨', label: 'نواتج', meaning: 'بعد التحول' },
+                                { id: 'n3', icon: '⚛️', label: 'ذرات', meaning: 'وحدة المادة' },
+                                { id: 'n4', icon: '⚖️', label: 'كتلة', meaning: 'محفوظة' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🧪', label: 'متفاعلات', tags: ['يسار السهم', 'تتفكك روابطها'] },
+                                { id: 'n2', icon: '✨', label: 'نواتج', tags: ['يمين السهم', 'روابط جديدة'] },
+                                { id: 'n3', icon: '⚛️', label: 'ذرات', tags: ['نفس العدد', 'تُرتّب'] },
+                                { id: 'n4', icon: '⚖️', label: 'كتلة', tags: ['لافوازييه', 'محفوظة'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر مبدأ الموازنة:',
+                                items: [
+                                    { id: 'p1', q: 'عدد الذرات قبل وبعد التحول:', options: ['متساوٍ', 'مختلف'], ans: 'متساوٍ', res: 'انحفاظ الذرات' },
+                                    { id: 'p2', q: 'موازنة تكوّن الماء:', options: ['2H₂ + O₂ ⟶ 2H₂O', 'H₂ + O₂ ⟶ H₂O'], ans: '2H₂ + O₂ ⟶ 2H₂O', res: '2H₂ + O₂ ⟶ 2H₂O' }
+                                ],
+                                ruleTitle: 'القاعدة المستنتَجة:',
+                                ruleBody: 'تبقى الكتلة ونوع وعدد الذرات محفوظة في التفاعل الكيميائي.'
+                            },
+                            stage4: {
+                                prompt: 'أي معادلة متوازنة لتكوّن CO₂؟',
+                                options: ['C + O₂ ⟶ CO₂', 'C + O₂ ⟶ 2CO₂', '2C + O₂ ⟶ CO₂'],
+                                ans: 'C + O₂ ⟶ CO₂',
+                                feedback: 'ممتاز! متوازنة تماماً.'
+                            }
+                        },
+                        {
+                            id: 'phy_3', title: '3. القوى والحركة',
+                            stage1: [
+                                { id: 'n1', icon: '💪', label: 'قوة (F)', meaning: 'نيوتن N' },
+                                { id: 'n2', icon: '🏋️', label: 'كتلة (m)', meaning: 'كغ kg' },
+                                { id: 'n3', icon: '🚀', label: 'تسارع (a)', meaning: 'تغير السرعة' },
+                                { id: 'n4', icon: '⚖️', label: 'احتكاك', meaning: 'مقاومة الحركة' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '💪', label: 'قوة (F)', tags: ['شعاعية', 'تغير الحركة'] },
+                                { id: 'n2', icon: '🏋️', label: 'كتلة (m)', tags: ['مقياس العطالة', 'ثابتة'] },
+                                { id: 'n3', icon: '🚀', label: 'تسارع (a)', tags: ['m/s²', 'طردي مع F'] },
+                                { id: 'n4', icon: '⚖️', label: 'احتكاك', tags: ['يعاكس الحركة', 'يبطئ'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر القانون الصحيح:',
+                                items: [
+                                    { id: 'p1', q: 'القانون الثاني لنيوتن:', options: ['ΣF = m × a', 'ΣF = m + a'], ans: 'ΣF = m × a', res: 'ΣF = m × a' },
+                                    { id: 'p2', q: 'انعدام محصلة القوى على متحرك:', options: ['حركة مستقيمة منتظمة', 'يتوقف فوراً'], ans: 'حركة مستقيمة منتظمة', res: 'مبدأ العطالة' }
+                                ],
+                                ruleTitle: 'القانون المستنتَج:',
+                                ruleBody: 'تتناسب محصلة القوى طردياً مع التسارع: ΣF = m × a.'
+                            },
+                            stage4: {
+                                prompt: 'جسم كتلته 2 كغ تؤثر عليه قوة 10 نيوتن. ما تسارعه؟',
+                                options: ['5 m/s²', '20 m/s²', '8 m/s²'],
+                                ans: '5 m/s²',
+                                feedback: 'صحيح! a = 10 / 2 = 5 m/s².'
+                            }
+                        },
+                        {
+                            id: 'phy_4', title: '4. الأحماض والأسس',
+                            stage1: [
+                                { id: 'n1', icon: '🍋', label: 'حمض', meaning: 'pH < 7' },
+                                { id: 'n2', icon: '🧼', label: 'أساس', meaning: 'pH > 7' },
+                                { id: 'n3', icon: '📏', label: 'مقياس pH', meaning: '0 إلى 14' },
+                                { id: 'n4', icon: '💧', label: 'تعديل', meaning: 'حمض + أساس' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🍋', label: 'حمض', tags: ['مانح H⁺', 'طعم لاذع'] },
+                                { id: 'n2', icon: '🧼', label: 'أساس', tags: ['مكتسب H⁺', 'ملمس صابوني'] },
+                                { id: 'n3', icon: '📏', label: 'مقياس pH', tags: ['pH=7 متعادل', 'ماء نقي'] },
+                                { id: 'n4', icon: '💧', label: 'تعديل', tags: ['ملح + ماء', 'يقارب 7'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر التصنيف الصحيح:',
+                                items: [
+                                    { id: 'p1', q: 'محلول pH = 2:', options: ['حمضي قوي', 'أساسي قوي'], ans: 'حمضي قوي', res: 'حمض' },
+                                    { id: 'p2', q: 'حمض + أساس ينتج:', options: ['ملح + ماء', 'غاز فقط'], ans: 'ملح + ماء', res: 'تفاعل تعديل' }
+                                ],
+                                ruleTitle: 'القاعدة المستنتَجة:',
+                                ruleBody: 'المحلول حمضي إذا pH<7، متعادل إذا pH=7، وأساسي إذا pH>7.'
+                            },
+                            stage4: {
+                                prompt: 'محلول قيمة pH له 11 يُصنّف بأنه:',
+                                options: ['أساسي (قاعدي).', 'حمضي.', 'متعادل.'],
+                                ans: 'أساسي (قاعدي).',
+                                feedback: 'أحسنت! أكبر من 7 يعني أساسياً.'
+                            }
+                        },
+                        {
+                            id: 'phy_5', title: '5. المجال المغناطيسي',
+                            stage1: [
+                                { id: 'n1', icon: '🧲', label: 'مغناطيس', meaning: 'يجذب الحديد' },
+                                { id: 'n2', icon: '🧭', label: 'قطب N / S', meaning: 'شمالي/جنوبي' },
+                                { id: 'n3', icon: '〰️', label: 'خطوط حقل', meaning: 'مسارات مغلقة' },
+                                { id: 'n4', icon: '⚡', label: 'تيار', meaning: 'يولّد حقلاً' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🧲', label: 'مغناطيس', tags: ['تجاذب/تنافر', 'لا قطب منفرد'] },
+                                { id: 'n2', icon: '🧭', label: 'قطب N / S', tags: ['المتشابه يتنافر', 'المختلف يتجاذب'] },
+                                { id: 'n3', icon: '〰️', label: 'خطوط حقل', tags: ['تخرج من N', 'تدخل في S'] },
+                                { id: 'n4', icon: '⚡', label: 'تيار', tags: ['تجربة أورستد', 'محرك كهربائي'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر العلاقة المغناطيسية:',
+                                items: [
+                                    { id: 'p1', q: 'تقريب N من S:', options: ['تجاذب', 'تنافر'], ans: 'تجاذب', res: 'تجاذب' },
+                                    { id: 'p2', q: 'خطوط الحقل خارج المغناطيس:', options: ['من N إلى S', 'من S إلى N'], ans: 'من N إلى S', res: 'N ⟶ S' }
+                                ],
+                                ruleTitle: 'القاعدة المستنتَجة:',
+                                ruleBody: 'تتجاذب الأقطاب المختلفة وتتنافر المتماثلة، وتخرج خطوط الحقل من N إلى S.'
+                            },
+                            stage4: {
+                                prompt: 'عند تقريب بوصلة من سلك يمر فيه تيار كهربائي:',
+                                options: ['تنحرف الإبرة لتولّد حقل مغناطيسي.', 'تبقى ثابتة.', 'تذوب الإبرة.'],
+                                ans: 'تنحرف الإبرة لتولّد حقل مغناطيسي.',
+                                feedback: 'رائع! التيار يولّد حقلاً مغناطيسياً.'
+                            }
+                        }
+                    ]
+                },
+                {
+                    id: 'math', name: 'الرياضيات', fullName: 'الرياضيات', icon: '📐', isLtr: false,
+                    topics: [
+                        {
+                            id: 'math_1', title: '1. المثلثات وخصائصها',
+                            stage1: [
+                                { id: 'n1', icon: '📏', label: '3 أضلاع', meaning: 'حدود المثلث' },
+                                { id: 'n2', icon: '📐', label: 'زوايا', meaning: '3 زوايا داخلية' },
+                                { id: 'n3', icon: '➖', label: 'قاعدة (b)', meaning: 'الأساس' },
+                                { id: 'n4', icon: '⬆️', label: 'ارتفاع (h)', meaning: 'عمودي' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '📏', label: '3 أضلاع', tags: ['مجموعها=المحيط', 'متساوي/قائم'] },
+                                { id: 'n2', icon: '📐', label: 'زوايا', tags: ['مجموعها 180°', 'حادة/قائمة'] },
+                                { id: 'n3', icon: '➖', label: 'قاعدة (b)', tags: ['ضلع مرجعي', 'وحدة طول'] },
+                                { id: 'n4', icon: '⬆️', label: 'ارتفاع (h)', tags: ['زاوية 90°', 'للرأس المقابل'] }
+                            ],
+                            stage3: {
+                                prompt: 'استنتج العلاقة الهندسية:',
+                                items: [
+                                    { id: 'p1', q: 'مجموع زوايا أي مثلث:', options: ['180°', '360°'], ans: '180°', res: '180°' },
+                                    { id: 'p2', q: 'مساحة المثلث:', options: ['(b × h) ÷ 2', 'b + h'], ans: '(b × h) ÷ 2', res: 'S = (b × h) / 2' }
+                                ],
+                                ruleTitle: 'القاعدة المستنتَجة:',
+                                ruleBody: 'مجموع زوايا المثلث 180° ومساحته نصف جداء القاعدة في الارتفاع.'
+                            },
+                            stage4: {
+                                prompt: 'مثلث قاعدته 10 سم وارتفاعه 6 سم، كم مساحته؟',
+                                options: ['30 سم²', '60 سم²', '16 سم²'],
+                                ans: '30 سم²',
+                                feedback: 'أحسنت! (10 × 6) ÷ 2 = 30.'
+                            }
+                        },
+                        {
+                            id: 'math_2', title: '2. النسبة المئوية',
+                            stage1: [
+                                { id: 'n1', icon: '🏷️', label: 'تخفيض', meaning: 'نقص السعر' },
+                                { id: 'n2', icon: '💰', label: 'سعر (S)', meaning: 'الكل 100%' },
+                                { id: 'n3', icon: '💯', label: 'جزء من مئة', meaning: '%' },
+                                { id: 'n4', icon: '⚖️', label: 'مقارنة', meaning: 'مقياس موحد' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🏷️', label: 'تخفيض', tags: ['يُطرح', '20%-'] },
+                                { id: 'n2', icon: '💰', label: 'سعر (S)', tags: ['القيمة الأصلية', 'مرجع'] },
+                                { id: 'n3', icon: '💯', label: 'جزء من مئة', tags: ['20% = 0.2', 'مقام 100'] },
+                                { id: 'n4', icon: '⚖️', label: 'مقارنة', tags: ['نسب مختلفة', 'توحيد'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر العلاقة الحسابية:',
+                                items: [
+                                    { id: 'p1', q: 'قيمة 20% من S:', options: ['(S × 20) ÷ 100', 'S + 20'], ans: '(S × 20) ÷ 100', res: '(S × 20) / 100' },
+                                    { id: 'p2', q: 'السعر الجديد =', options: ['الأصلي − التخفيض', 'الأصلي × 100'], ans: 'الأصلي − التخفيض', res: 'S − التخفيض' }
+                                ],
+                                ruleTitle: 'القاعدة المستنتَجة:',
+                                ruleBody: 'قيمة النسبة = (السعر × النسبة) ÷ 100 ثم تُطرح في حالة التخفيض.'
+                            },
+                            stage4: {
+                                prompt: 'كتاب سعره 1000 دج وعليه تخفيض 20%. كم السعر الجديد؟',
+                                options: ['800 دج', '980 دج', '200 دج'],
+                                ans: '800 دج',
+                                feedback: 'ممتاز! 1000 − 200 = 800 دج.'
+                            }
+                        },
+                        {
+                            id: 'math_3', title: '3. الدوال التآلفية',
+                            stage1: [
+                                { id: 'n1', icon: '📥', label: 'متغير (x)', meaning: 'المُدخَل' },
+                                { id: 'n2', icon: '📈', label: 'ميل (a)', meaning: 'معامل التوجيه' },
+                                { id: 'n3', icon: '📍', label: 'ثابت (b)', meaning: 'الترتيب بالمبدأ' },
+                                { id: 'n4', icon: '📊', label: 'مستقيم', meaning: 'التمثيل البياني' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '📥', label: 'متغير (x)', tags: ['قيم حقيقية', 'فواصل'] },
+                                { id: 'n2', icon: '📈', label: 'ميل (a)', tags: ['a>0 متزايدة', 'a<0 متناقصة'] },
+                                { id: 'n3', icon: '📍', label: 'ثابت (b)', tags: ['f(0)', 'تقاطع y'] },
+                                { id: 'n4', icon: '📊', label: 'مستقيم', tags: ['تغير خطي', 'بيان'] }
+                            ],
+                            stage3: {
+                                prompt: 'اربط الخاصية بصيغتها:',
+                                items: [
+                                    { id: 'p1', q: 'عبارة الدالة التآلفية:', options: ['f(x) = ax + b', 'f(x) = x²'], ans: 'f(x) = ax + b', res: 'f(x) = ax + b' },
+                                    { id: 'p2', q: 'متزايدة إذا كان:', options: ['a > 0', 'a < 0'], ans: 'a > 0', res: 'a > 0' }
+                                ],
+                                ruleTitle: 'القاعدة المستنتَجة:',
+                                ruleBody: 'الدالة التآلفية f(x)=ax+b تُمثَّل بمستقيم ميله (a) وتحدّد إشارته الرتابة.'
+                            },
+                            stage4: {
+                                prompt: 'إذا كانت f(x) = 2x + 3، فما قيمة f(4)؟',
+                                options: ['11', '9', '14'],
+                                ans: '11',
+                                feedback: 'صحيح! 2×4 + 3 = 11.'
+                            }
+                        },
+                        {
+                            id: 'math_4', title: '4. المتتاليات',
+                            stage1: [
+                                { id: 'n1', icon: '1️⃣', label: 'حد أول (u₀)', meaning: 'البداية' },
+                                { id: 'n2', icon: '➕', label: 'أساس حسابي (r)', meaning: 'جمع ثابت' },
+                                { id: 'n3', icon: '✖️', label: 'أساس هندسي (q)', meaning: 'ضرب ثابت' },
+                                { id: 'n4', icon: '🔢', label: 'حد عام (uₙ)', meaning: 'صيغة مباشرة' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '1️⃣', label: 'حد أول (u₀)', tags: ['نقطة الصفر', 'أساسي'] },
+                                { id: 'n2', icon: '➕', label: 'أساس حسابي (r)', tags: ['uₙ₊₁=uₙ+r', 'خطي'] },
+                                { id: 'n3', icon: '✖️', label: 'أساس هندسي (q)', tags: ['uₙ₊₁=uₙ×q', 'أسي'] },
+                                { id: 'n4', icon: '🔢', label: 'حد عام (uₙ)', tags: ['مباشر', 'مختصر'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر عبارة الحد العام:',
+                                items: [
+                                    { id: 'p1', q: 'متتالية حسابية:', options: ['uₙ = u₀ + n·r', 'uₙ = u₀ × rⁿ'], ans: 'uₙ = u₀ + n·r', res: 'uₙ = u₀ + n·r' },
+                                    { id: 'p2', q: 'متتالية هندسية:', options: ['uₙ = u₀ × qⁿ', 'uₙ = u₀ + n·q'], ans: 'uₙ = u₀ × qⁿ', res: 'uₙ = u₀ × qⁿ' }
+                                ],
+                                ruleTitle: 'القاعدة المستنتَجة:',
+                                ruleBody: 'في الحسابية نضيف الأساس وفي الهندسية نضرب فيه.'
+                            },
+                            stage4: {
+                                prompt: 'حسابية حدها الأول 2 وأساسها 3. ما قيمة u₄؟',
+                                options: ['14', '11', '18'],
+                                ans: '14',
+                                feedback: 'أحسنت! 2 + (4×3) = 14.'
+                            }
+                        },
+                        {
+                            id: 'math_5', title: '5. الاحتمالات البسيطة',
+                            stage1: [
+                                { id: 'n1', icon: '🎲', label: 'تجربة عشوائية', meaning: 'غير مؤكدة' },
+                                { id: 'n2', icon: '🌌', label: 'فضاء (Ω)', meaning: 'كل النتائج' },
+                                { id: 'n3', icon: '🎯', label: 'حادثة (A)', meaning: 'جزء مطلوب' },
+                                { id: 'n4', icon: '📊', label: 'احتمال P(A)', meaning: 'بين 0 و 1' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🎲', label: 'تجربة عشوائية', tags: ['نرد/عملة', 'تكرار'] },
+                                { id: 'n2', icon: '🌌', label: 'فضاء (Ω)', tags: ['{1..6}', '6 حالات'] },
+                                { id: 'n3', icon: '🎯', label: 'حادثة (A)', tags: ['زوجي {2,4,6}', 'ملائمة'] },
+                                { id: 'n4', icon: '📊', label: 'احتمال P(A)', tags: ['0 مستحيل', '1 أكيد'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر قانون الاحتمال:',
+                                items: [
+                                    { id: 'p1', q: 'احتمال لابلاس:', options: ['الملائمة ÷ الممكنة', 'الممكنة ÷ الملائمة'], ans: 'الملائمة ÷ الممكنة', res: 'P(A) = n(A)/n(Ω)' },
+                                    { id: 'p2', q: 'مجال P(A):', options: ['0 ≤ P(A) ≤ 1', '1 ≤ P(A) ≤ 10'], ans: '0 ≤ P(A) ≤ 1', res: 'بين 0 و 1' }
+                                ],
+                                ruleTitle: 'القاعدة المستنتَجة:',
+                                ruleBody: 'الاحتمال = الحالات الملائمة مقسومة على الممكنة، وقيمته محصورة بين 0 و 1.'
+                            },
+                            stage4: {
+                                prompt: 'عند رمي نرد (1 إلى 6)، ما احتمال ظهور رقم زوجي؟',
+                                options: ['3/6 = 0.5', '1/6', '4/6'],
+                                ans: '3/6 = 0.5',
+                                feedback: 'رائع! الأرقام الزوجية {2,4,6} عددها 3 من 6.'
+                            }
+                        }
+                    ]
+                },
+                {
+                    id: 'history', name: 'التاريخ', fullName: 'التاريخ', icon: '🏛️', isLtr: false,
+                    topics: [
+                        {
+                            id: 'his_1', title: '1. الثورة الصناعية',
+                            stage1: [
+                                { id: 'n1', icon: '🪨', label: 'فحم وحديد', meaning: 'موارد' },
+                                { id: 'n2', icon: '🚂', label: 'آلة بخارية', meaning: 'اختراع' },
+                                { id: 'n3', icon: '💰', label: 'رأس مال', meaning: 'تمويل' },
+                                { id: 'n4', icon: '🏭', label: 'مصنع', meaning: 'إنتاج ضخم' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🪨', label: 'فحم وحديد', tags: ['وقود', 'صناعة'] },
+                                { id: 'n2', icon: '🚂', label: 'آلة بخارية', tags: ['جيمس واط', 'قطار'] },
+                                { id: 'n3', icon: '💰', label: 'رأس مال', tags: ['تجارة', 'بنوك'] },
+                                { id: 'n4', icon: '🏭', label: 'مصنع', tags: ['عمل آلي', 'هجرة للمدن'] }
+                            ],
+                            stage3: {
+                                prompt: 'اربط السبب بالنتيجة:',
+                                items: [
+                                    { id: 'p1', q: 'فحم + آلة بخارية:', options: ['تسريع النقل والإنتاج', 'تراجع الصناعة'], ans: 'تسريع النقل والإنتاج', res: 'نهضة صناعية' },
+                                    { id: 'p2', q: 'نمو المصانع أدى إلى:', options: ['هجرة نحو المدن', 'عودة للزراعة'], ans: 'هجرة نحو المدن', res: 'ظهور الطبقة العاملة' }
+                                ],
+                                ruleTitle: 'القانون التاريخي:',
+                                ruleBody: 'التقاء الموارد والاختراع ورأس المال فجّر الثورة الصناعية وغيّر بنية المجتمع.'
+                            },
+                            stage4: {
+                                prompt: 'ما العامل الذي حوّل النقل من بدائي إلى صناعي سريع؟',
+                                options: ['الآلة البخارية.', 'الخيول.', 'الأشرعة فقط.'],
+                                ans: 'الآلة البخارية.',
+                                feedback: 'صحيح! الآلة البخارية كانت محرك الثورة.'
+                            }
+                        },
+                        {
+                            id: 'his_2', title: '2. نوميديا الرومانية',
+                            stage1: [
+                                { id: 'n1', icon: '👑', label: 'ماسينيسا', meaning: 'موحد نوميديا' },
+                                { id: 'n2', icon: '🏛️', label: 'تيمقاد', meaning: 'مدينة أثرية' },
+                                { id: 'n3', icon: '🌾', label: 'مطمورة روما', meaning: 'القمح' },
+                                { id: 'n4', icon: '⚔️', label: 'يوغرطة', meaning: 'مقاوم' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '👑', label: 'ماسينيسا', tags: ['سيرتا عاصمة', 'تطوير الزراعة'] },
+                                { id: 'n2', icon: '🏛️', label: 'تيمقاد', tags: ['باتنة', 'تخطيط روماني'] },
+                                { id: 'n3', icon: '🌾', label: 'مطمورة روما', tags: ['أراضٍ خصبة', 'إمداد بالحبوب'] },
+                                { id: 'n4', icon: '⚔️', label: 'يوغرطة', tags: ['حرب يوغرطة', 'رفض الهيمنة'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر الرابط التاريخي:',
+                                items: [
+                                    { id: 'p1', q: 'خصوبة أرض نوميديا:', options: ['جعلتها مطمورة روما', 'منعت الاستقرار'], ans: 'جعلتها مطمورة روما', res: 'أهمية اقتصادية' },
+                                    { id: 'p2', q: 'مدينة تيمقاد شاهد على:', options: ['العمارة الرومانية', 'العصر الحديث'], ans: 'العمارة الرومانية', res: 'تراث عالمي' }
+                                ],
+                                ruleTitle: 'الاستنتاج التاريخي:',
+                                ruleBody: 'تفاعل تاريخ نوميديا بين الازدهار الزراعي والحضاري والمقاومة ضد التوسع الروماني.'
+                            },
+                            stage4: {
+                                prompt: 'أين تقع مدينة تيمقاد الأثرية؟',
+                                options: ['ولاية باتنة (الأوراس).', 'وهران.', 'تمنراست.'],
+                                ans: 'ولاية باتنة (الأوراس).',
+                                feedback: 'أحسنت! تيمقاد معلم عالمي في باتنة.'
+                            }
+                        },
+                        {
+                            id: 'his_3', title: '3. الثورة التحريرية الجزائرية',
+                            stage1: [
+                                { id: 'n1', icon: '📅', label: '1 نوفمبر 1954', meaning: 'الاندلاع' },
+                                { id: 'n2', icon: '📜', label: 'بيان نوفمبر', meaning: 'المرجع' },
+                                { id: 'n3', icon: '🤝', label: 'مؤتمر الصومام', meaning: 'التنظيم' },
+                                { id: 'n4', icon: '🇩🇿', label: '5 جويلية 1962', meaning: 'الاستقلال' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '📅', label: '1 نوفمبر 1954', tags: ['تفجير الثورة', 'جبهة التحرير'] },
+                                { id: 'n2', icon: '📜', label: 'بيان نوفمبر', tags: ['أول ميثاق', 'الهدف: الاستقلال'] },
+                                { id: 'n3', icon: '🤝', label: 'مؤتمر الصومام', tags: ['1956', 'تنظيم عسكري وسياسي'] },
+                                { id: 'n4', icon: '🇩🇿', label: '5 جويلية 1962', tags: ['نصر الشعب', 'استرجاع السيادة'] }
+                            ],
+                            stage3: {
+                                prompt: 'رتّب الرابط التاريخي الصحيح:',
+                                items: [
+                                    { id: 'p1', q: 'إعطاء الثورة هيكلاً تنظيمياً:', options: ['مؤتمر الصومام 1956', 'مؤتمر باندونغ'], ans: 'مؤتمر الصومام 1956', res: 'الصومام 1956' },
+                                    { id: 'p2', q: 'تاريخ استرجاع السيادة الوطنية:', options: ['5 جويلية 1962', '1 نوفمبر 1954'], ans: '5 جويلية 1962', res: '5 جويلية 1962' }
+                                ],
+                                ruleTitle: 'الاستنتاج التاريخي:',
+                                ruleBody: 'انتصرت الثورة التحريرية بتلاحم العمل المسلح والتنظيم المؤسساتي والعمل الدبلوماسي.'
+                            },
+                            stage4: {
+                                prompt: 'ما هي الوثيقة المرجعية الأولى التي أعلنت أهداف الثورة يوم اندلاعها؟',
+                                options: ['بيان أول نوفمبر 1954.', 'إعلان إيفيان.', 'معاهدة فرساي.'],
+                                ans: 'بيان أول نوفمبر 1954.',
+                                feedback: 'ممتاز! بيان أول نوفمبر 1954.'
+                            }
+                        },
+                        {
+                            id: 'his_4', title: '4. الحرب العالمية الثانية',
+                            stage1: [
+                                { id: 'n1', icon: '⚔️', label: 'المحور', meaning: 'ألمانيا/إيطاليا/اليابان' },
+                                { id: 'n2', icon: '🛡️', label: 'الحلفاء', meaning: 'بريطانيا/أمريكا/السوفيات' },
+                                { id: 'n3', icon: '📅', label: '1939–1945', meaning: 'المدة' },
+                                { id: 'n4', icon: '🌐', label: 'الأمم المتحدة', meaning: 'تأسيس 1945' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '⚔️', label: 'المحور', tags: ['أنظمة ديكتاتورية', 'توسع'] },
+                                { id: 'n2', icon: '🛡️', label: 'الحلفاء', tags: ['الانتصار', 'إنزال النورماندي'] },
+                                { id: 'n3', icon: '📅', label: '1939–1945', tags: ['غزو بولندا', 'استسلام اليابان'] },
+                                { id: 'n4', icon: '🌐', label: 'الأمم المتحدة', tags: ['حفظ السلم', 'بديل عصبة الأمم'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر الرابط الصحيح:',
+                                items: [
+                                    { id: 'p1', q: 'تأسست الأمم المتحدة عام 1945 بهدف:', options: ['حفظ السلم الدولي', 'تشجيع الحروب'], ans: 'حفظ السلم الدولي', res: 'حفظ السلم والأمن' },
+                                    { id: 'p2', q: 'من أبرز نتائج الحرب:', options: ['ظهور القطبين (أمريكا والسوفيات)', 'تقوية ألمانيا'], ans: 'ظهور القطبين (أمريكا والسوفيات)', res: 'ثنائية قطبية' }
+                                ],
+                                ruleTitle: 'الاستنتاج التاريخي:',
+                                ruleBody: 'انتهت الحرب العالمية الثانية بانهيار الأنظمة الفاشية وتأسيس الأمم المتحدة وبروز الثنائية القطبية.'
+                            },
+                            stage4: {
+                                prompt: 'ما المنظمة الدولية التي أُنشئت عقب الحرب العالمية الثانية عام 1945؟',
+                                options: ['هيئة الأمم المتحدة.', 'عصبة الأمم.', 'حلف وارسو.'],
+                                ans: 'هيئة الأمم المتحدة.',
+                                feedback: 'صحيح! هيئة الأمم المتحدة.'
+                            }
+                        },
+                        {
+                            id: 'his_5', title: '5. الحرب الباردة',
+                            stage1: [
+                                { id: 'n1', icon: '🇺🇸', label: 'المعسكر الغربي', meaning: 'رأسمالي' },
+                                { id: 'n2', icon: '☭', label: 'المعسكر الشرقي', meaning: 'شيوعي' },
+                                { id: 'n3', icon: '🚀', label: 'سباق التسلح', meaning: 'والفضاء' },
+                                { id: 'n4', icon: '🧱', label: 'جدار برلين', meaning: 'رمز الانقسام' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🇺🇸', label: 'المعسكر الغربي', tags: ['حلف الناتو', 'مشروع مارشال'] },
+                                { id: 'n2', icon: '☭', label: 'المعسكر الشرقي', tags: ['حلف وارسو', 'كوميكون'] },
+                                { id: 'n3', icon: '🚀', label: 'سباق التسلح', tags: ['ردع نووي', 'غزو الفضاء'] },
+                                { id: 'n4', icon: '🧱', label: 'جدار برلين', tags: ['بُني 1961', 'سقط 1989'] }
+                            ],
+                            stage3: {
+                                prompt: 'اربط المفهوم بالحرب الباردة:',
+                                items: [
+                                    { id: 'p1', q: 'تُسمّى حرباً باردة لأنها:', options: ['صراع دون مواجهة عسكرية مباشرة', 'في القطب الشمالي'], ans: 'صراع دون مواجهة عسكرية مباشرة', res: 'صراع إيديولوجي' },
+                                    { id: 'p2', q: 'سقوط جدار برلين 1989 رمز لـ:', options: ['نهاية الحرب الباردة', 'بداية الحرب'], ans: 'نهاية الحرب الباردة', res: 'تفكك الكتلة الشرقية' }
+                                ],
+                                ruleTitle: 'الاستنتاج التاريخي:',
+                                ruleBody: 'الحرب الباردة صراع إيديولوجي بين القطبين (1945–1989) استُخدمت فيه الأحلاف والدعاية دون صدام مباشر.'
+                            },
+                            stage4: {
+                                prompt: 'ما الحدث الذي مثّل رمزياً نهاية الحرب الباردة عام 1989؟',
+                                options: ['سقوط جدار برلين.', 'أزمة كوبا.', 'مشروع مارشال.'],
+                                ans: 'سقوط جدار برلين.',
+                                feedback: 'أحسنت! سقوط جدار برلين عام 1989.'
+                            }
+                        }
+                    ]
+                },
+                {
+                    id: 'geo', name: 'الجغرافيا', fullName: 'الجغرافيا', icon: '🌍', isLtr: false,
+                    topics: [
+                        {
+                            id: 'geo_1', title: '1. المناخ المتوسطي',
+                            stage1: [
+                                { id: 'n1', icon: '🌡️', label: 'حرارة', meaning: 'صيفاً' },
+                                { id: 'n2', icon: '🌧️', label: 'أمطار', meaning: 'شتاءً' },
+                                { id: 'n3', icon: '🌊', label: 'البحر المتوسط', meaning: 'معتدل' },
+                                { id: 'n4', icon: '🫒', label: 'زيتون', meaning: 'غطاء نباتي' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🌡️', label: 'حرارة', tags: ['صيف حار جاف', 'سطوع شمسي'] },
+                                { id: 'n2', icon: '🌧️', label: 'أمطار', tags: ['شتاء معتدل ممطر', 'فصلية'] },
+                                { id: 'n3', icon: '🌊', label: 'البحر المتوسط', tags: ['يلطّف المناخ', 'ساحلي'] },
+                                { id: 'n4', icon: '🫒', label: 'زيتون', tags: ['يتحمل الجفاف', 'مرتبط بالإقليم'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر السمة المناخية:',
+                                items: [
+                                    { id: 'p1', q: 'خصائص الصيف المتوسطي:', options: ['حار وجاف', 'بارد وممطر'], ans: 'حار وجاف', res: 'حار جاف صيفاً' },
+                                    { id: 'p2', q: 'الشتاء المتوسطي يكون:', options: ['دافئاً وممطراً', 'متجمداً جافاً'], ans: 'دافئاً وممطراً', res: 'دافئ ممطر شتاءً' }
+                                ],
+                                ruleTitle: 'القاعدة الجغرافية:',
+                                ruleBody: 'يتميّز المناخ المتوسطي بصيف حار جاف وشتاء دافئ ممطر مما يلائم زراعة الزيتون والحمضيات.'
+                            },
+                            stage4: {
+                                prompt: 'أي محصول زراعي يُعدّ رمزاً للمناخ المتوسطي؟',
+                                options: ['الزيتون.', 'المطاط الاستوائي.', 'القمح التندري.'],
+                                ans: 'الزيتون.',
+                                feedback: 'صحيح! الزيتون مثالي لمناخ حوض المتوسط.'
+                            }
+                        },
+                        {
+                            id: 'geo_2', title: '2. التضاريس والموارد',
+                            stage1: [
+                                { id: 'n1', icon: '⛰️', label: 'جبال', meaning: 'الأطلس' },
+                                { id: 'n2', icon: '🌾', label: 'سهول', meaning: 'خصبة' },
+                                { id: 'n3', icon: '🏜️', label: 'صحراء', meaning: 'ثروات باطنية' },
+                                { id: 'n4', icon: '⛽', label: 'محروقات', meaning: 'نفط وغاز' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '⛰️', label: 'جبال', tags: ['سدود/مياه', 'غابات'] },
+                                { id: 'n2', icon: '🌾', label: 'سهول', tags: ['زراعة', 'كثافة سكانية'] },
+                                { id: 'n3', icon: '🏜️', label: 'صحراء', tags: ['طاقة شمسية', 'معادن'] },
+                                { id: 'n4', icon: '⛽', label: 'محروقات', tags: ['حاسي مسعود', 'اقتصاد'] }
+                            ],
+                            stage3: {
+                                prompt: 'اربط التضاريس بنشاطها:',
+                                items: [
+                                    { id: 'p1', q: 'السهول الساحلية تناسب:', options: ['الزراعة والاستقرار', 'التعدين فقط'], ans: 'الزراعة والاستقرار', res: 'تركز سكاني وزراعي' },
+                                    { id: 'p2', q: 'تشتهر الصحراء الجزائرية بـ:', options: ['المحروقات والطاقة الشمسية', 'الغابات الكثيفة'], ans: 'المحروقات والطاقة الشمسية', res: 'موارد طاقوية ضخمة' }
+                                ],
+                                ruleTitle: 'القاعدة الجغرافية:',
+                                ruleBody: 'تنوّع التضاريس بين الشمال والجنوب يصنع تكاملاً في الموارد الزراعية والطاقوية.'
+                            },
+                            stage4: {
+                                prompt: 'لماذا يتركز معظم السكان في السهول الساحلية؟',
+                                options: ['لاعتدال المناخ وخصوبة التربة وتوفر الخدمات.', 'لانعدام المياه.', 'لقسوة الحرارة.'],
+                                ans: 'لاعتدال المناخ وخصوبة التربة وتوفر الخدمات.',
+                                feedback: 'ممتاز! عوامل طبيعية وبشرية متكاملة.'
+                            }
+                        },
+                        {
+                            id: 'geo_3', title: '3. التطور الديموغرافي',
+                            stage1: [
+                                { id: 'n1', icon: '👶', label: 'مواليد', meaning: 'زيادة' },
+                                { id: 'n2', icon: '⚰️', label: 'وفيات', meaning: 'نقصان' },
+                                { id: 'n3', icon: '📊', label: 'هرم سكاني', meaning: 'فئات عمرية' },
+                                { id: 'n4', icon: '🏙️', label: 'نزوح ريفي', meaning: 'نمو المدن' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '👶', label: 'مواليد', tags: ['مرتفعة بالدول النامية', 'قاعدة عريضة'] },
+                                { id: 'n2', icon: '⚰️', label: 'وفيات', tags: ['انخفضت مع الطب', 'طول أمد الحياة'] },
+                                { id: 'n3', icon: '📊', label: 'هرم سكاني', tags: ['فئة شابة', 'شيخوخة'] },
+                                { id: 'n4', icon: '🏙️', label: 'نزوح ريفي', tags: ['بحث عن عمل', 'ضغط عمراني'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر العلاقة الديموغرافية:',
+                                items: [
+                                    { id: 'p1', q: 'الزيادة الطبيعية =', options: ['المواليد − الوفيات', 'المواليد × الوفيات'], ans: 'المواليد − الوفيات', res: 'نمو سكاني' },
+                                    { id: 'p2', q: 'القاعدة العريضة للهرم السكاني تعني:', options: ['مجتمعاً شاباً', 'مجتمعاً هَرِماً'], ans: 'مجتمعاً شاباً', res: 'نسبة شباب عالية' }
+                                ],
+                                ruleTitle: 'القاعدة الجغرافية:',
+                                ruleBody: 'النمو الديموغرافي يُقاس بالفرق بين المواليد والوفيات، ويُقرأ هيكل الأعمار عبر الهرم السكاني.'
+                            },
+                            stage4: {
+                                prompt: 'ما سبب ارتفاع معدل النمو السكاني في النصف الثاني من القرن العشرين؟',
+                                options: ['تحسّن الرعاية الصحية وانخفاض الوفيات.', 'توقف الزراعة.', 'الهجرة العكسية.'],
+                                ans: 'تحسّن الرعاية الصحية وانخفاض الوفيات.',
+                                feedback: 'أحسنت! انخفاض الوفيات مع بقاء المواليد مرتفعة.'
+                            }
+                        },
+                        {
+                            id: 'geo_4', title: '4. العولمة والاقتصاد',
+                            stage1: [
+                                { id: 'n1', icon: '🌐', label: 'سوق عالمية', meaning: 'ترابط اقتصادي' },
+                                { id: 'n2', icon: '🏢', label: 'شركات متعددة', meaning: 'عابرة للقارات' },
+                                { id: 'n3', icon: '🚢', label: 'تجارة دولية', meaning: 'نقل بحري' },
+                                { id: 'n4', icon: '💻', label: 'رقمنة', meaning: 'تواصل فوري' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🌐', label: 'سوق عالمية', tags: ['إلغاء الحواجز', 'منافسة'] },
+                                { id: 'n2', icon: '🏢', label: 'شركات متعددة', tags: ['استثمار أجنبي', 'تأثير كبير'] },
+                                { id: 'n3', icon: '🚢', label: 'تجارة دولية', tags: ['صادرات/واردات', 'حاويات'] },
+                                { id: 'n4', icon: '💻', label: 'رقمنة', tags: ['تجارة إلكترونية', 'سرعة تدفق'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر السمة الاقتصادية:',
+                                items: [
+                                    { id: 'p1', q: 'محرك العولمة الأساسي:', options: ['التكنولوجيا والتبادل التجاري', 'العزلة الاقتصادية'], ans: 'التكنولوجيا والتبادل التجاري', res: 'اندماج الأسواق' },
+                                    { id: 'p2', q: 'إحدى تحديات العولمة للدول النامية:', options: ['المنافسة غير المتكافئة', 'انعدام التبادل'], ans: 'المنافسة غير المتكافئة', res: 'فجوة اقتصادية' }
+                                ],
+                                ruleTitle: 'القاعدة الجغرافية:',
+                                ruleBody: 'العولمة تزيد الترابط التجاري والرقمي لكنها تتطلب بناء اقتصاد تنافسي لتقليص التبعية.'
+                            },
+                            stage4: {
+                                prompt: 'أي أداة سرعت العولمة المالية والتجارية بشكل فوري؟',
+                                options: ['الإنترنت والاتصالات الرقمية.', 'العربات اليدوية.', 'الرسائل الورقية.'],
+                                ans: 'الإنترنت والاتصالات الرقمية.',
+                                feedback: 'صحيح! الثورة الرقمية عصب العولمة.'
+                            }
+                        },
+                        {
+                            id: 'geo_5', title: '5. الطاقة المتجددة',
+                            stage1: [
+                                { id: 'n1', icon: '☀️', label: 'شمسية', meaning: 'ألواح ضوئية' },
+                                { id: 'n2', icon: '🌬️', label: 'رياحية', meaning: 'توربينات' },
+                                { id: 'n3', icon: '💧', label: 'مائية', meaning: 'سدود' },
+                                { id: 'n4', icon: '🌱', label: 'استدامة', meaning: 'حماية البيئة' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '☀️', label: 'شمسية', tags: ['وفيرة بالصحراء', 'نظيفة'] },
+                                { id: 'n2', icon: '🌬️', label: 'رياحية', tags: ['سواحل/هضاب', 'دائمة'] },
+                                { id: 'n3', icon: '💧', label: 'مائية', tags: ['كهرومائية', 'تخزين'] },
+                                { id: 'n4', icon: '🌱', label: 'استدامة', tags: ['لا تنفد', 'تقليل الانبعاثات'] }
+                            ],
+                            stage3: {
+                                prompt: 'اربط الطاقة بخصائصها:',
+                                items: [
+                                    { id: 'p1', q: 'تُسمّى متجددة لأنها:', options: ['لا تنفد ونظيفة بيئياً', 'تنتهي بسرعة'], ans: 'لا تنفد ونظيفة بيئياً', res: 'طاقة مستدامة' },
+                                    { id: 'p2', q: 'أنسب طاقة متجددة للصحراء الكبرى:', options: ['الطاقة الشمسية', 'طاقة الأمواج'], ans: 'الطاقة الشمسية', res: 'إشعاع شمسي عالٍ' }
+                                ],
+                                ruleTitle: 'القاعدة الجغرافية:',
+                                ruleBody: 'الانتقال الطاقوي نحو المصادر المتجددة يحقق التنمية المستدامة ويقلّل التلوث.'
+                            },
+                            stage4: {
+                                prompt: 'ما أبرز ميزة للطاقة الشمسية مقارنةً بالنفط؟',
+                                options: ['متجددة وغير ملوِّثة للبيئة.', 'تنفد خلال سنوات.', 'ترفع الاحتباس الحراري.'],
+                                ans: 'متجددة وغير ملوِّثة للبيئة.',
+                                feedback: 'ممتاز! أساس التنمية المستدامة.'
+                            }
+                        }
+                    ]
+                },
+                {
+                    id: 'arabic', name: 'العربية', fullName: 'اللغة العربية وآدابها', icon: '📜', isLtr: false,
+                    topics: [
+                        {
+                            id: 'ar_1', title: '1. الجملة الاسمية والفعلية',
+                            stage1: [
+                                { id: 'n1', icon: '🏷️', label: 'اسم', meaning: 'دالّ على معنى غير زمني' },
+                                { id: 'n2', icon: '🏃', label: 'فعل', meaning: 'حدث + زمن' },
+                                { id: 'n3', icon: '🧩', label: 'إسناد', meaning: 'رابط الفائدة' },
+                                { id: 'n4', icon: '✨', label: 'معنى تام', meaning: 'جملة مفيدة' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🏷️', label: 'اسم', tags: ['مبتدأ وخبر', 'ثبوت'] },
+                                { id: 'n2', icon: '🏃', label: 'فعل', tags: ['فعل وفاعل', 'حدوث وتجدد'] },
+                                { id: 'n3', icon: '🧩', label: 'إسناد', tags: ['ركنا الجملة', 'تتميم الفائدة'] },
+                                { id: 'n4', icon: '✨', label: 'معنى تام', tags: ['يحسن السكوت', 'تواصل'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر التصنيف النحوي الصحيح:',
+                                items: [
+                                    { id: 'p1', q: '«العلمُ نورٌ» جملة:', options: ['اسمية (مبتدأ + خبر)', 'فعلية'], ans: 'اسمية (مبتدأ + خبر)', res: 'تبدأ باسم' },
+                                    { id: 'p2', q: '«أشرقت الشمسُ» جملة:', options: ['فعلية (فعل + فاعل)', 'اسمية'], ans: 'فعلية (فعل + فاعل)', res: 'تبدأ بفعل' }
+                                ],
+                                ruleTitle: 'القاعدة المستنتَجة:',
+                                ruleBody: 'تتحدد نوعية الجملة بأول كلمة فيها: اسمية إن بدأت باسم (للثبوت)، وفعلية إن بدأت بفعل (للتجدد).'
+                            },
+                            stage4: {
+                                prompt: 'ما نوع جملة: «يكتبُ الطالبُ الدرسَ»؟',
+                                options: ['جملة فعلية.', 'جملة اسمية.', 'شبه جملة.'],
+                                ans: 'جملة فعلية.',
+                                feedback: 'صحيح! بدأت بالفعل المضارع (يكتبُ).'
+                            }
+                        },
+                        {
+                            id: 'ar_2', title: '2. المبتدأ والخبر ونواسخهما',
+                            stage1: [
+                                { id: 'n1', icon: '1️⃣', label: 'مبتدأ', meaning: 'مرفوع نبدأ به' },
+                                { id: 'n2', icon: '2️⃣', label: 'خبر', meaning: 'يتمم الفائدة' },
+                                { id: 'n3', icon: '⚙️', label: 'كان وأخواتها', meaning: 'ترفع/تنصب' },
+                                { id: 'n4', icon: '⚖️', label: 'إنّ وأخواتها', meaning: 'تنصب/ترفع' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '1️⃣', label: 'مبتدأ', tags: ['أصله مرفوع', 'معرفة غالباً'] },
+                                { id: 'n2', icon: '2️⃣', label: 'خبر', tags: ['مفرد/جملة', 'مرفوع'] },
+                                { id: 'n3', icon: '⚙️', label: 'كان وأخواتها', tags: ['أفعال ناقصة', 'تنصب الخبر'] },
+                                { id: 'n4', icon: '⚖️', label: 'إنّ وأخواتها', tags: ['حروف ناسخة', 'تنصب الاسم'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر الإعراب الصحيح:',
+                                items: [
+                                    { id: 'p1', q: '«كان الجوُّ صحواً»:', options: ['ترفع المبتدأ وتنصب الخبر', 'تنصب المبتدأ'], ans: 'ترفع المبتدأ وتنصب الخبر', res: 'عمل كان' },
+                                    { id: 'p2', q: '«إنّ العلمَ نافعٌ»:', options: ['تنصب الاسم وترفع الخبر', 'ترفع الاسم'], ans: 'تنصب الاسم وترفع الخبر', res: 'عمل إنّ' }
+                                ],
+                                ruleTitle: 'القاعدة المستنتَجة:',
+                                ruleBody: 'كان وأخواتها (ترفع المبتدأ وتنصب الخبر)، أما إنّ وأخواتها فتعمل العكس (تنصب المبتدأ وترفع الخبر).'
+                            },
+                            stage4: {
+                                prompt: 'أدخل (إنّ) على جملة «النجاحُ قريبٌ»:',
+                                options: ['إنّ النجاحَ قريبٌ.', 'إنّ النجاحُ قريباً.', 'إنّ النجاحَ قريباً.'],
+                                ans: 'إنّ النجاحَ قريبٌ.',
+                                feedback: 'أحسنت! (النجاحَ) منصوب و(قريبٌ) مرفوع.'
+                            }
+                        },
+                        {
+                            id: 'ar_3', title: '3. التشبيه وأركانه',
+                            stage1: [
+                                { id: 'n1', icon: '🎯', label: 'مشبَّه', meaning: 'الأصل' },
+                                { id: 'n2', icon: '🪞', label: 'مشبَّه به', meaning: 'النموذج' },
+                                { id: 'n3', icon: '🔗', label: 'أداة تشبيه', meaning: 'كـ / كأنّ / مثل' },
+                                { id: 'n4', icon: '✨', label: 'وجه الشبه', meaning: 'الصفة المشتركة' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🎯', label: 'مشبَّه', tags: ['ركن أساسي', 'لا يُحذف'] },
+                                { id: 'n2', icon: '🪞', label: 'مشبَّه به', tags: ['أقوى في الصفة', 'ركن أساسي'] },
+                                { id: 'n3', icon: '🔗', label: 'أداة تشبيه', tags: ['قد تُحذف', 'حرف أو اسم'] },
+                                { id: 'n4', icon: '✨', label: 'وجه الشبه', tags: ['قد يُحذف', 'يبرز المعنى'] }
+                            ],
+                            stage3: {
+                                prompt: 'اختر نوع التشبيه:',
+                                items: [
+                                    { id: 'p1', q: '«العلمُ كالنورِ في الهداية» (4 أركان):', options: ['تشبيه تام (مفصّل)', 'تشبيه بليغ'], ans: 'تشبيه تام (مفصّل)', res: 'توافرت الأركان الأربعة' },
+                                    { id: 'p2', q: '«العلمُ نورٌ» (مشبه + مشبه به فقط):', options: ['تشبيه بليغ', 'تشبيه تمثيلي'], ans: 'تشبيه بليغ', res: 'أبلغ أنواع التشبيه' }
+                                ],
+                                ruleTitle: 'القاعدة البلاغية:',
+                                ruleBody: 'أركان التشبيه أربعة (المشبّه، المشبّه به، الأداة، وجه الشبه)، وإذا حُذفت الأداة ووجه الشبه سُمّي تشبيهاً بليغاً.'
+                            },
+                            stage4: {
+                                prompt: 'في قولنا «الجنديُّ أسدٌ»، ما نوع التشبيه؟',
+                                options: ['تشبيه بليغ.', 'تشبيه تام.', 'استعارة مكنية.'],
+                                ans: 'تشبيه بليغ.',
+                                feedback: 'ممتاز! ذكر المشبّه والمشبّه به فقط.'
+                            }
+                        },
+                        {
+                            id: 'ar_4', title: '4. الاستعارة',
+                            stage1: [
+                                { id: 'n1', icon: '🚫', label: 'حذف أحد الطرفين', meaning: 'المشبّه أو به' },
+                                { id: 'n2', icon: '💡', label: 'قرينة', meaning: 'مانعة للمعنى الحقيقي' },
+                                { id: 'n3', icon: '🌸', label: 'مكنية', meaning: 'حُذف المشبه به' },
+                                { id: 'n4', icon: '🦁', label: 'تصريحية', meaning: 'صُرّح بالمشبه به' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🚫', label: 'حذف أحد الطرفين', tags: ['أصل الاستعارة تشبيه', 'أكثر بلاغة'] },
+                                { id: 'n2', icon: '💡', label: 'قرينة', tags: ['لفظية/حالية', 'دالة'] },
+                                { id: 'n3', icon: '🌸', label: 'مكنية', tags: ['«ابتسم الربيع»', 'ترك لازمة'] },
+                                { id: 'n4', icon: '🦁', label: 'تصريحية', tags: ['«رأيتُ أسداً يقاتل»', 'حُذف المشبه'] }
+                            ],
+                            stage3: {
+                                prompt: 'ميّز نوع الاستعارة:',
+                                items: [
+                                    { id: 'p1', q: '«تبسّمَتِ السماءُ» (شبهنا السماء بإنسان):', options: ['استعارة مكنية', 'استعارة تصريحية'], ans: 'استعارة مكنية', res: 'حُذف المشبه به (الإنسان)' },
+                                    { id: 'p2', q: '«عانقَ القمرُ الغيم» (إن قصد بالجميلة قمراً):', options: ['استعارة تصريحية', 'تشبيه تام'], ans: 'استعارة تصريحية', res: 'صُرّح بالمشبه به' }
+                                ],
+                                ruleTitle: 'القاعدة البلاغية:',
+                                ruleBody: 'الاستعارة تشبيه حُذف أحد طرفيه؛ مكنية إن حُذف المشبّه به وبقيت قرينة، وتصريحية إن صُرّح بالمشبّه به.'
+                            },
+                            stage4: {
+                                prompt: 'ما نوع الصورة في قولنا: «عضَّني الدهرُ بنابه»؟',
+                                options: ['استعارة مكنية.', 'تشبيه بليغ.', 'طباق إيجاب.'],
+                                ans: 'استعارة مكنية.',
+                                feedback: 'صحيح! شبه الدهر بوحش وحذفه مع بقاء (الناب).'
+                            }
+                        },
+                        {
+                            id: 'ar_5', title: '5. أغراض الشعر العربي',
+                            stage1: [
+                                { id: 'n1', icon: '🏆', label: 'المدح', meaning: 'ذكر المحاسن' },
+                                { id: 'n2', icon: '😢', label: 'الرثاء', meaning: 'تأبين الفقيد' },
+                                { id: 'n3', icon: '🛡️', label: 'الفخر', meaning: 'الاعتزاز بالذات/القبيلة' },
+                                { id: 'n4', icon: '✨', label: 'الوصف', meaning: 'تصوير المشاهد' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🏆', label: 'المدح', tags: ['الكرم/الشجاعة', 'ثناء'] },
+                                { id: 'n2', icon: '😢', label: 'الرثاء', tags: ['حزن ولوعة', 'تأبين'] },
+                                { id: 'n3', icon: '🛡️', label: 'الفخر', tags: ['ذاتي أو قبلي', 'بطولة'] },
+                                { id: 'n4', icon: '✨', label: 'الوصف', tags: ['الطبيعة', 'المعارك'] }
+                            ],
+                            stage3: {
+                                prompt: 'اربط البيت بمفهومه الشعري:',
+                                items: [
+                                    { id: 'p1', q: 'تعداد مآثر الميت والبكاء عليه:', options: ['الرثاء', 'الهجاء'], ans: 'الرثاء', res: 'غرض الرثاء' },
+                                    { id: 'p2', q: 'الاعتزاز بالشجاعة والمجد الشخصي:', options: ['الفخر', 'الاعتذار'], ans: 'الفخر', res: 'غرض الفخر' }
+                                ],
+                                ruleTitle: 'القاعدة الأدبية:',
+                                ruleBody: 'تنوّعت أغراض الشعر العربي بتنوّع عواطف الشاعر ومواقفه الاجتماعية والسياسية.'
+                            },
+                            stage4: {
+                                prompt: 'عندما يكتب الشاعر قصيدةً يبكي فيها صديقه الراحل، ما الغرض الشعري؟',
+                                options: ['الرثاء.', 'المدح.', 'الوصف.'],
+                                ans: 'الرثاء.',
+                                feedback: 'أحسنت! الرثاء لتأبين الراحلين.'
+                            }
+                        }
+                    ]
+                },
+                {
+                    id: 'philosophy', name: 'الفلسفة', fullName: 'الفلسفة', icon: '🤔', isLtr: false,
+                    topics: [
+                        {
+                            id: 'phl_1', title: '1. الإشكاليات الفلسفية',
+                            stage1: [
+                                { id: 'n1', icon: '❓', label: 'السؤال الفلسفي', meaning: 'مفتوح وتأملي' },
+                                { id: 'n2', icon: '😲', label: 'الدهشة', meaning: 'دافع التفكير' },
+                                { id: 'n3', icon: '🔎', label: 'الشك المنهجي', meaning: 'طريق لليقين' },
+                                { id: 'n4', icon: '⚖️', label: 'الإشكالية', meaning: 'تعارض مواقف' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '❓', label: 'السؤال الفلسفي', tags: ['يتجاوز الحسي', 'نقدي'] },
+                                { id: 'n2', icon: '😲', label: 'الدهشة', tags: ['أرسطو', 'بداية المعرفة'] },
+                                { id: 'n3', icon: '🔎', label: 'الشك المنهجي', tags: ['ديكارت', 'مؤقت وبنّاء'] },
+                                { id: 'n4', icon: '⚖️', label: 'الإشكالية', tags: ['أطروحة ونقيض', 'تركيب'] }
+                            ],
+                            stage3: {
+                                prompt: 'ميّز السؤال الفلسفي عن العلمي:',
+                                items: [
+                                    { id: 'p1', q: 'ما يميّز السؤال الفلسفي:', options: ['عدم وجود جواب واحد قاطع', 'يُقاس مخبرياً'], ans: 'عدم وجود جواب واحد قاطع', res: 'طابع تأملي مفتوح' },
+                                    { id: 'p2', q: 'الشك عند ديكارت كان:', options: ['منهجياً للوصول لليقين', 'مطلقاً هادماً'], ans: 'منهجياً للوصول لليقين', res: 'أنا أفكر إذن أنا موجود' }
+                                ],
+                                ruleTitle: 'القاعدة الفلسفية:',
+                                ruleBody: 'تنشأ الإشكالية الفلسفية من الدهشة وتعارض المواقف العقلية، وتُعالَج بالتحليل والنقد وبناء التركيب.'
+                            },
+                            stage4: {
+                                prompt: 'أي من الأسئلة التالية يُعدّ سؤالاً فلسفياً؟',
+                                options: ['ما معنى الحرية الإنسانية؟', 'ما درجة غليان الماء؟', 'كم عدد سكان الجزائر؟'],
+                                ans: 'ما معنى الحرية الإنسانية؟',
+                                feedback: 'صحيح! سؤال قيمي تأملي مفتوح.'
+                            }
+                        },
+                        {
+                            id: 'phl_2', title: '2. اللغة والفكر',
+                            stage1: [
+                                { id: 'n1', icon: '🗣️', label: 'لغة (ألفاظ)', meaning: 'دالّ' },
+                                { id: 'n2', icon: '💭', label: 'فكر (معانٍ)', meaning: 'مدلول' },
+                                { id: 'n3', icon: '↔️', label: 'اتصال/انفصال', meaning: 'جدل فلسفي' },
+                                { id: 'n4', icon: '📝', label: 'تعبير', meaning: 'تجسيد المعنى' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🗣️', label: 'لغة', tags: ['رموز اجتماعية', 'نظام تواصلي'] },
+                                { id: 'n2', icon: '💭', label: 'فكر', tags: ['أوسع أو مطابق للغة؟', 'إدراك'] },
+                                { id: 'n3', icon: '↔️', label: 'اتصال/انفصال', tags: ['الأحادية', 'الثنائية'] },
+                                { id: 'n4', icon: '📝', label: 'تعبير', tags: ['الفكر يتجسد بالكلمة', 'توضيح'] }
+                            ],
+                            stage3: {
+                                prompt: 'اربط الموقف الفلسفي بصاحبه:',
+                                items: [
+                                    { id: 'p1', q: 'الفكر أوسع من اللغة (الثنائية):', options: ['برغسون', 'واطسن'], ans: 'برغسون', res: 'اللغة تقصّر عن وصف الشعور' },
+                                    { id: 'p2', q: 'الفكر واللغة وجهان لعملة واحدة:', options: ['ميرلو بونتي / دي سوسير', 'أفلاطون'], ans: 'ميرلو بونتي / دي سوسير', res: 'وحدة عضوية' }
+                                ],
+                                ruleTitle: 'التركيب الفلسفي:',
+                                ruleBody: 'تجمع الفلسفة المعاصرة على أن العلاقة بين اللغة والفكر علاقة تكامل وتفاعل؛ فاللغة تثبّت الفكر والفكر يثري اللغة.'
+                            },
+                            stage4: {
+                                prompt: 'إذا اعتقد فيلسوف أننا «لا نفكّر إلا داخل اللغة»، فأي موقف يتبنى؟',
+                                options: ['الأحادية (وحدة اللغة والفكر).', 'الثنائية المطلقة.', 'النفي التجريبي.'],
+                                ans: 'الأحادية (وحدة اللغة والفكر).',
+                                feedback: 'أحسنت! الموقف الأحادي المتكامل.'
+                            }
+                        },
+                        {
+                            id: 'phl_3', title: '3. الذاكرة والخيال',
+                            stage1: [
+                                { id: 'n1', icon: '🧠', label: 'ذاكرة', meaning: 'استرجاع الماضي' },
+                                { id: 'n2', icon: '🎨', label: 'خيال', meaning: 'إبداع صور جديدة' },
+                                { id: 'n3', icon: '🧬', label: 'دماغ', meaning: 'أساس مادي' },
+                                { id: 'n4', icon: '🌍', label: 'مجتمع', meaning: 'أطر اجتماعية' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🧠', label: 'ذاكرة', tags: ['برغسون (نفسية)', 'ريبو (بيولوجية)'] },
+                                { id: 'n2', icon: '🎨', label: 'خيال', tags: ['تمثيلي', 'مبدع'] },
+                                { id: 'n3', icon: '🧬', label: 'دماغ', tags: ['آثار عصبية', 'مادي'] },
+                                { id: 'n4', icon: '🌍', label: 'مجتمع', tags: ['هالفاكس', 'ذاكرة جمعية'] }
+                            ],
+                            stage3: {
+                                prompt: 'اربط الطبيعة بالفيلسوف:',
+                                items: [
+                                    { id: 'p1', q: 'طبيعة الذاكرة مادية/عصبية عند:', options: ['ريبو', 'برغسون'], ans: 'ريبو', res: 'النظرية المادية' },
+                                    { id: 'p2', q: 'الأطر الاجتماعية للذاكرة طرحها:', options: ['موريس هالفاكس', 'ديكارت'], ans: 'موريس هالفاكس', res: 'النظرية الاجتماعية' }
+                                ],
+                                ruleTitle: 'التركيب الفلسفي:',
+                                ruleBody: 'تتكامل الذاكرة بيولوجياً ونفسياً واجتماعياً لتشكيل هوية الإنسان، بينما يبني الخيال صوراً جديدة من رصيدها.'
+                            },
+                            stage4: {
+                                prompt: 'ما الفرق الجوهري بين الذاكرة والخيال؟',
+                                options: ['الذاكرة تسترجع الماضي بينما الخيال يبتكر صوراً جديدة.', 'كلاهما للمستقبل فقط.', 'لا علاقة للذاكرة بالماضي.'],
+                                ans: 'الذاكرة تسترجع الماضي بينما الخيال يبتكر صوراً جديدة.',
+                                feedback: 'ممتاز! تفريق فلسفي دقيق.'
+                            }
+                        },
+                        {
+                            id: 'phl_4', title: '4. العادة والإرادة',
+                            stage1: [
+                                { id: 'n1', icon: '🔄', label: 'عادة', meaning: 'سلوك آلي مكتسب' },
+                                { id: 'n2', icon: '🎯', label: 'إرادة', meaning: 'فعل واعٍ حر' },
+                                { id: 'n3', icon: '⚡', label: 'توفير الجهد', meaning: 'إيجابية' },
+                                { id: 'n4', icon: '⛓️', label: 'جمود', meaning: 'سلبية' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '🔄', label: 'عادة', tags: ['بالتكرار', 'ثبات'] },
+                                { id: 'n2', icon: '🎯', label: 'إرادة', tags: ['تصميم وقرار', 'مواجهة الجديد'] },
+                                { id: 'n3', icon: '⚡', label: 'توفير الجهد', tags: ['دقة وسرعة', 'آلان/أرسطو'] },
+                                { id: 'n4', icon: '⛓️', label: 'جمود', tags: ['ضعف الوعي', 'روسو'] }
+                            ],
+                            stage3: {
+                                prompt: 'اربط التقييم بالعادة:',
+                                items: [
+                                    { id: 'p1', q: 'إيجابية العادة تكمن في:', options: ['توفير الجهد ورفع الإتقان', 'تعطيل الذكاء دوماً'], ans: 'توفير الجهد ورفع الإتقان', res: 'اقتصاد في الطاقة' },
+                                    { id: 'p2', q: 'ما يساعدنا على كسر العادات الضارة:', options: ['الإرادة الواعية', 'التكرار الأعمى'], ans: 'الإرادة الواعية', res: 'دور الإرادة' }
+                                ],
+                                ruleTitle: 'التركيب الفلسفي:',
+                                ruleBody: 'العادة أداة مزدوجة: تيسّر التكيّف وتوفر الجهد حين تقودها الإرادة، وتتحول إلى جمود إذا غاب الوعي.'
+                            },
+                            stage4: {
+                                prompt: 'أي قول يلخّص التوازن بين العادة والإرادة؟',
+                                options: ['العادة خادمة ممتازة لكنها سيّدة سيئة.', 'الإرادة تعيق كل تعلم.', 'العادة أفضل من الوعي مطلقاً.'],
+                                ans: 'العادة خادمة ممتازة لكنها سيّدة سيئة.',
+                                feedback: 'صحيح! قول فلسفي عميق ومعبّر.'
+                            }
+                        },
+                        {
+                            id: 'phl_5', title: '5. أنظمة الحكم والحرية',
+                            stage1: [
+                                { id: 'n1', icon: '⚖️', label: 'دولة قانون', meaning: 'سيادة القانون' },
+                                { id: 'n2', icon: '🗳️', label: 'ديمقراطية', meaning: 'حكم الشعب' },
+                                { id: 'n3', icon: '🤝', label: 'عقد اجتماعي', meaning: 'روسو/لوك' },
+                                { id: 'n4', icon: '🕊️', label: 'حرية ومسؤولية', meaning: 'التزام' }
+                            ],
+                            stage2: [
+                                { id: 'n1', icon: '⚖️', label: 'دولة قانون', tags: ['فصل السلطات', 'مونتسكيو'] },
+                                { id: 'n2', icon: '🗳️', label: 'ديمقراطية', tags: ['مشاركة', 'تداول'] },
+                                { id: 'n3', icon: '🤝', label: 'عقد اجتماعي', tags: ['حماية الحقوق', 'إرادة عامة'] },
+                                { id: 'n4', icon: '🕊️', label: 'حرية ومسؤولية', tags: ['لا حرية بلا قانون', 'واجبات'] }
+                            ],
+                            stage3: {
+                                prompt: 'اربط الفكرة الفلسفية بصاحبها:',
+                                items: [
+                                    { id: 'p1', q: 'مبدأ «فصل السلطات» لمنع الاستبداد:', options: ['مونتسكيو', 'هوبز'], ans: 'مونتسكيو', res: 'تشريعية/تنفيذية/قضائية' },
+                                    { id: 'p2', q: 'الإرادة العامة أساس الدولة عند:', options: ['جان جاك روسو', 'مكيافيلي'], ans: 'جان جاك روسو', res: 'العقد الاجتماعي' }
+                                ],
+                                ruleTitle: 'التركيب الفلسفي:',
+                                ruleBody: 'لا تتحقق الحرية الحقيقية إلا داخل دولة قانون تفصل بين السلطات وتضمن المساواة والمشاركة المواطَنية.'
+                            },
+                            stage4: {
+                                prompt: 'لماذا يُعدّ «فصل السلطات» ضمانةً للحرية؟',
+                                options: ['لأنه يمنع احتكار السلطة والاستبداد.', 'لأنه يلغي القوانين.', 'لأنه يمنع التصويت.'],
+                                ans: 'لأنه يمنع احتكار السلطة والاستبداد.',
+                                feedback: 'أحسنت! السلطة تحدّ السلطة.'
+                            }
+                        }
+                    ]
+                }
+            ];
+
+            // ===========================
+            // Application State
+            // ===========================
+            const STUDENT_STORAGE_KEY = 'ismia_active_student_v2';
+            let studentInfo = { fullName: '', studentClass: '' };
+            let activeTrackId = 'italian';
+            let activeTopicId = 'it_1';
+            let currentStage = 0; // 0..3, 4 = complete
+            let timerInterval = null;
+            const sessionState = {};
+
+            function loadStudentInfo() {
+                try {
+                    const raw = localStorage.getItem(STUDENT_STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object') {
+                            studentInfo = {
+                                fullName: (parsed.fullName || '').trim(),
+                                studentClass: (parsed.studentClass || '').trim()
+                            };
+                        }
+                    }
+                } catch (err) {
+                    // ignore storage errors
+                }
+                updateHeaderStudentLabel();
+            }
+
+            function saveStudentInfo(fullName, studentClass) {
+                studentInfo = {
+                    fullName: fullName.trim(),
+                    studentClass: studentClass.trim()
+                };
+                try {
+                    localStorage.setItem(STUDENT_STORAGE_KEY, JSON.stringify(studentInfo));
+                } catch (err) {
+                    // ignore storage errors
+                }
+                Object.keys(sessionState).forEach(k => {
+                    const st = sessionState[k];
+                    if (st) {
+                        st.studentName = studentInfo.fullName;
+                        st.studentClass = studentInfo.studentClass;
+                    }
+                });
+                updateHeaderStudentLabel();
+            }
+
+            function updateHeaderStudentLabel() {
+                const el = document.getElementById('header-student-label');
+                if (!el) return;
+                if (studentInfo.fullName) {
+                    el.textContent = studentInfo.studentClass
+                        ? `${studentInfo.fullName} (${studentInfo.studentClass}) • تغيير`
+                        : `${studentInfo.fullName} • تغيير`;
+                } else {
+                    el.textContent = 'تغيير التلميذ';
+                }
+            }
+
+            function createTopicState(trackName, topicTitle) {
+                return {
+                    studentName: studentInfo.fullName,
+                    studentClass: studentInfo.studentClass,
+                    trackName, topicTitle,
+                    s1Done: new Set(),
+                    s2Done: new Set(),
+                    s3Solved: {},
+                    s3Errors: 0,
+                    s4Done: false,
+                    s4FirstAttemptRight: null,
+                    attempts: 0,
+                    errors: 0,
+                    timeMs: 0,
+                    lastTick: null,
+                    completed: false
+                };
+            }
+
+            function initSessionState() {
+                TRACKS.forEach(tr => {
+                    tr.topics.forEach(tp => {
+                        if (!sessionState[tp.id]) {
+                            sessionState[tp.id] = createTopicState(tr.fullName, tp.title);
+                        }
+                    });
+                });
+            }
+
+            function getActiveTrack() { return TRACKS.find(t => t.id === activeTrackId) || TRACKS[0]; }
+            function getActiveTopic() {
+                const tr = getActiveTrack();
+                return tr.topics.find(tp => tp.id === activeTopicId) || tr.topics[0];
+            }
+            function getTopicState(id) { return sessionState[id]; }
+
+            // Timer
+            function startTimerLoop() {
+                if (timerInterval) clearInterval(timerInterval);
+                const cur = getTopicState(activeTopicId);
+                if (cur && !cur.completed) cur.lastTick = Date.now();
+                timerInterval = setInterval(() => {
+                    const st = getTopicState(activeTopicId);
+                    if (st && !st.completed && st.lastTick) {
+                        const now = Date.now();
+                        st.timeMs += now - st.lastTick;
+                        st.lastTick = now;
+                    }
+                    const el = document.getElementById('live-timer');
+                    if (el && st) el.textContent = formatTime(st.timeMs);
+                }, 500);
+            }
+            function pauseCurrentTimer() {
+                const st = getTopicState(activeTopicId);
+                if (st && st.lastTick) {
+                    if (!st.completed) st.timeMs += Date.now() - st.lastTick;
+                    st.lastTick = null;
+                }
+            }
+            function formatTime(ms) {
+                const sec = Math.max(0, Math.floor(ms / 1000));
+                return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+            }
+
+            // Renderers
+            function renderTrackTabs() {
+                document.getElementById('track-tabs').innerHTML = TRACKS.map(tr => {
+                    const active = tr.id === activeTrackId;
+                    return `
+                        <button type="button" data-action="select-track" data-track-id="${tr.id}"
+                            class="px-2.5 py-2 rounded-xl border-2 text-center transition active:scale-95 flex items-center justify-center gap-1.5
+                            ${active ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-300'}">
+                            <span class="text-base">${tr.icon}</span>
+                            <span class="font-display font-bold text-xs whitespace-nowrap">${tr.name}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            function renderTopicPills() {
+                const tr = getActiveTrack();
+                document.getElementById('active-track-label').textContent = `دروس مادة ${tr.fullName}:`;
+                document.getElementById('topic-pills').innerHTML = tr.topics.map(tp => {
+                    const active = tp.id === activeTopicId;
+                    const st = getTopicState(tp.id);
+                    return `
+                        <button type="button" data-action="select-topic" data-topic-id="${tp.id}"
+                            class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition active:scale-95 flex items-center gap-1.5
+                            ${active ? 'bg-emerald-50 text-emerald-900 border-emerald-500 ring-1 ring-emerald-500/30' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+                            ${st && st.completed ? '<span class="text-emerald-600">✓</span>' : ''}
+                            <span>${tp.title}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            function renderStepper() {
+                const tr = getActiveTrack();
+                const tp = getActiveTopic();
+                const st = getTopicState(tp.id);
+                document.getElementById('active-lesson-title').textContent = `${tr.fullName} — ${tp.title}`;
+
+                const pct = currentStage === 4 ? 100 : ((currentStage + 1) / 4) * 100;
+                document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+
+                const unlocked = [
+                    true,
+                    st.s1Done.size === tp.stage1.length,
+                    st.s2Done.size === tp.stage2.length,
+                    Object.keys(st.s3Solved).length === tp.stage3.items.length
+                ];
+
+                document.getElementById('stage-stepper').innerHTML = STAGE_LABELS.map((label, idx) => {
+                    const isActive = currentStage === idx;
+                    const isDone = (idx === 0 && unlocked[1]) || (idx === 1 && unlocked[2]) || (idx === 2 && unlocked[3]) || (idx === 3 && st.s4Done);
+                    const canClick = unlocked[idx];
+                    return `
+                        <button type="button" data-action="go-stage" data-stage="${idx}" ${!canClick ? 'disabled' : ''}
+                            class="py-2 px-2 rounded-xl text-[11px] sm:text-xs font-bold border transition
+                            ${isActive ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                                : isDone ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+                                : canClick ? 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                                : 'bg-slate-50 text-slate-300 border-slate-200 cursor-not-allowed'}">
+                            ${isDone && !isActive ? '✓ ' : ''}${label}
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            function showFeedback(msg, type) {
+                const el = document.getElementById('feedback-banner');
+                el.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-300', 'bg-amber-50', 'text-amber-800', 'border-amber-300');
+                el.classList.add(type === 'success' ? 'bg-emerald-50' : 'bg-amber-50', type === 'success' ? 'text-emerald-800' : 'text-amber-800', type === 'success' ? 'border-emerald-300' : 'border-amber-300');
+                el.textContent = msg;
+            }
+            function hideFeedback() { document.getElementById('feedback-banner').classList.add('hidden'); }
+
+            function renderStage() {
+                const container = document.getElementById('stage-container');
+                container.classList.remove('stage-enter');
+                void container.offsetWidth;
+                container.classList.add('stage-enter');
+
+                const tr = getActiveTrack();
+                const tp = getActiveTopic();
+                const st = getTopicState(tp.id);
+
+                if (currentStage === 0) {
+                    const allDone = st.s1Done.size === tp.stage1.length;
+                    container.innerHTML = `
+                        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-5">
+                            <div>
+                                <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">المرحلة 1: التسمية والتعرّف (النواة الإدراكية)</h3>
+                                <p class="text-sm text-slate-600">انقر على العناصر المألوفة لتثبيتها قبل أي شرح نظري:</p>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                ${tp.stage1.map(item => {
+                                    const done = st.s1Done.has(item.id);
+                                    return `
+                                        <button type="button" data-action="s1-click" data-id="${item.id}"
+                                            class="p-4 rounded-2xl border-2 text-center transition active:scale-95
+                                            ${done ? 'border-emerald-500 bg-emerald-50 text-emerald-900 shadow-sm' : 'border-slate-200 bg-slate-50 hover:border-emerald-300'}">
+                                            <div class="text-3xl mb-2">${item.icon}</div>
+                                            <div class="font-display font-bold text-sm sm:text-base ${tr.isLtr ? 'ltr-text' : ''}">${item.label}</div>
+                                            <div class="text-xs mt-1 ${done ? 'text-emerald-700 font-bold' : 'text-slate-500'}">${done ? '✓ ' + item.meaning : 'انقر للتسمية'}</div>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                            <div class="flex justify-end pt-3 border-t border-slate-100">
+                                <button type="button" data-action="go-stage" data-stage="1" ${!allDone ? 'disabled' : ''}
+                                    class="px-5 py-2.5 rounded-xl font-bold text-sm transition ${allDone ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                                    التالي: التشعّب الدلالي ←
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else if (currentStage === 1) {
+                    const allDone = st.s2Done.size === tp.stage2.length;
+                    container.innerHTML = `
+                        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-5">
+                            <div>
+                                <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">المرحلة 2: التشعّب الدلالي (بناء المعاني)</h3>
+                                <p class="text-sm text-slate-600">انقر على كل عنصر لفتح خصائصه ودلالاته المرتبطة:</p>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                ${tp.stage2.map(item => {
+                                    const done = st.s2Done.has(item.id);
+                                    return `
+                                        <button type="button" data-action="s2-click" data-id="${item.id}"
+                                            class="p-4 rounded-2xl border-2 text-right transition active:scale-95
+                                            ${done ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-200 bg-slate-50 hover:border-emerald-300'}">
+                                            <div class="flex items-center justify-between mb-2">
+                                                <span class="font-display font-bold text-slate-900 flex items-center gap-2">
+                                                    <span class="text-2xl">${item.icon}</span>
+                                                    <span class="${tr.isLtr ? 'ltr-text' : ''}">${item.label}</span>
+                                                </span>
+                                                <span class="text-xs font-bold ${done ? 'text-emerald-700' : 'text-slate-400'}">${done ? '✓ تم التوسيع' : 'انقر للتشعّب'}</span>
+                                            </div>
+                                            ${done
+                                                ? `<div class="flex flex-wrap gap-1.5 mt-2">${item.tags.map(t => `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white border border-emerald-200 text-emerald-800 ${tr.isLtr ? 'ltr-text' : ''}">${t}</span>`).join('')}</div>`
+                                                : `<div class="text-xs text-slate-400">اضغط لكشف الخصائص والدلالات…</div>`}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                                <button type="button" data-action="go-stage" data-stage="0" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100">→ السابق</button>
+                                <button type="button" data-action="go-stage" data-stage="2" ${!allDone ? 'disabled' : ''}
+                                    class="px-5 py-2.5 rounded-xl font-bold text-sm transition ${allDone ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                                    التالي: استكشاف العلاقات ←
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else if (currentStage === 2) {
+                    const allDone = Object.keys(st.s3Solved).length === tp.stage3.items.length;
+                    container.innerHTML = `
+                        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-5">
+                            <div>
+                                <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">المرحلة 3: استكشاف العلاقات (التفكير المنظومي)</h3>
+                                <p class="text-sm text-slate-600">${tp.stage3.prompt}</p>
+                            </div>
+                            <div class="space-y-3">
+                                ${tp.stage3.items.map(p => {
+                                    const solved = !!st.s3Solved[p.id];
+                                    return `
+                                        <div id="s3-${p.id}" class="p-4 rounded-2xl border-2 transition ${solved ? 'border-emerald-400 bg-emerald-50/50' : 'border-slate-200 bg-slate-50'}">
+                                            <div class="font-display font-bold text-sm sm:text-base text-slate-900 mb-2.5 ${tr.isLtr ? 'ltr-text' : ''}">
+                                                ${solved ? `<span class="text-emerald-700">✓ ${p.res}</span>` : p.q}
+                                            </div>
+                                            ${!solved ? `
+                                                <div class="flex flex-wrap gap-2">
+                                                    ${p.options.map((opt, idx) => `
+                                                        <button type="button" data-action="s3-check" data-id="${p.id}" data-idx="${idx}"
+                                                            class="px-4 py-1.5 rounded-xl text-sm font-bold bg-white border border-slate-300 hover:border-emerald-500 hover:text-emerald-700 transition active:scale-95 ${tr.isLtr ? 'ltr-text' : ''}">
+                                                            ${opt}
+                                                        </button>
+                                                    `).join('')}
+                                                </div>
+                                            ` : ''}
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                            ${allDone ? `
+                                <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-amber-50 border-2 border-emerald-400 rule-glow stage-enter">
+                                    <div class="font-display font-extrabold text-emerald-900 mb-1">💡 ${tp.stage3.ruleTitle}</div>
+                                    <p class="text-sm text-slate-800 leading-relaxed font-medium">${tp.stage3.ruleBody}</p>
+                                </div>
+                            ` : ''}
+                            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                                <button type="button" data-action="go-stage" data-stage="1" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100">→ السابق</button>
+                                <button type="button" data-action="go-stage" data-stage="3" ${!allDone ? 'disabled' : ''}
+                                    class="px-5 py-2.5 rounded-xl font-bold text-sm transition ${allDone ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                                    التالي: التطبيق والإسقاط ←
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else if (currentStage === 3) {
+                    const q = tp.stage4;
+                    container.innerHTML = `
+                        <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-5">
+                            <div>
+                                <h3 class="font-display font-bold text-base sm:text-lg text-slate-900">المرحلة 4: التطبيق والإسقاط (التوظيف الحي)</h3>
+                                <p class="text-sm text-slate-600">وظّف الشبكة المعرفية التي بنيتها لحل هذا الموقف:</p>
+                            </div>
+                            <div id="s4-box" class="p-4 rounded-2xl border-2 ${st.s4Done ? 'border-emerald-400 bg-emerald-50/40' : 'border-slate-200 bg-slate-50'}">
+                                <p class="font-display font-bold text-sm sm:text-base text-slate-900 mb-3">${q.prompt}</p>
+                                <div class="space-y-2">
+                                    ${q.options.map((opt, idx) => {
+                                        const isAns = st.s4Done && opt === q.ans;
+                                        return `
+                                            <button type="button" data-action="s4-check" data-idx="${idx}" ${st.s4Done ? 'disabled' : ''}
+                                                class="w-full p-3 rounded-xl border text-sm font-bold transition active:scale-[0.99]
+                                                ${isAns ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white border-slate-300 text-slate-800 hover:border-emerald-500'}
+                                                ${tr.isLtr ? 'ltr-text text-left' : 'text-right'}">
+                                                ${opt}
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                                ${st.s4Done ? `<p class="text-xs sm:text-sm font-bold text-emerald-700 mt-3">✓ ${q.feedback}</p>` : ''}
+                            </div>
+                            <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                                <button type="button" data-action="go-stage" data-stage="2" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100">→ السابق</button>
+                                <button type="button" data-action="finish-topic" ${!st.s4Done ? 'disabled' : ''}
+                                    class="px-5 py-2.5 rounded-xl font-bold text-sm transition ${st.s4Done ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                                    إتمام الدرس وعرض النتيجة 🎉
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const acc = st.s4FirstAttemptRight === true ? '100%' : (st.s4FirstAttemptRight === false ? '50%' : '—');
+                    container.innerHTML = `
+                        <div class="bg-gradient-to-br from-emerald-50 via-white to-indigo-50 rounded-3xl border-2 border-emerald-300 p-6 text-center space-y-4 shadow-sm stage-enter">
+                            <div class="text-5xl">🏅</div>
+                            <h3 class="font-display font-extrabold text-xl text-slate-900">أحسنت! أتممت بناء الشبكة المعرفية</h3>
+                            <p class="text-sm text-slate-600">${tr.fullName} — <strong>${tp.title}</strong></p>
+                            <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+                                <div class="bg-white rounded-2xl p-3 border border-slate-200">
+                                    <div class="text-xs text-slate-500">الزمن</div>
+                                    <div class="font-mono font-bold text-lg text-emerald-700">${formatTime(st.timeMs)}</div>
+                                </div>
+                                <div class="bg-white rounded-2xl p-3 border border-slate-200">
+                                    <div class="text-xs text-slate-500">دقة المحاولة الأولى م4</div>
+                                    <div class="font-display font-bold text-lg text-emerald-700">${acc}</div>
+                                </div>
+                                <div class="bg-white rounded-2xl p-3 border border-slate-200">
+                                    <div class="text-xs text-slate-500">الأخطاء</div>
+                                    <div class="font-display font-bold text-lg text-slate-800">${st.errors}</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap justify-center gap-3 pt-2">
+                                <button type="button" data-action="restart-topic" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-sm">إعادة الدرس</button>
+                                <button type="button" data-action="open-researcher" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm">فتح وضع الباحث (CSV)</button>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            // Researcher Analytics & CSV
+            function updateResearcherDashboard() {
+                let completedCount = 0;
+                let totalTimeMs = 0;
+                let totalErrors = 0;
+                let accSum = 0;
+                let accCount = 0;
+                const rows = [];
+
+                TRACKS.forEach(tr => {
+                    tr.topics.forEach(tp => {
+                        const st = getTopicState(tp.id);
+                        if (!st) return;
+                        if (st.completed) completedCount++;
+                        totalTimeMs += st.timeMs;
+                        totalErrors += st.errors;
+                        if (st.s4FirstAttemptRight !== null) {
+                            accSum += st.s4FirstAttemptRight ? 100 : 0;
+                            accCount++;
+                        }
+                        rows.push(`
+                            <tr class="${tp.id === activeTopicId ? 'bg-emerald-50/60 font-bold' : ''}">
+                                <td class="p-2.5 whitespace-nowrap">${st.studentName || '—'}</td>
+                                <td class="p-2.5 whitespace-nowrap">${st.studentClass || '—'}</td>
+                                <td class="p-2.5 whitespace-nowrap">${tr.name}</td>
+                                <td class="p-2.5 whitespace-nowrap">${tp.title}</td>
+                                <td class="p-2.5 font-mono">${Math.round(st.timeMs / 1000)}</td>
+                                <td class="p-2.5 font-mono">${st.attempts}</td>
+                                <td class="p-2.5 ${st.errors > 0 ? 'text-red-600 font-bold' : 'text-slate-500'}">${st.errors}</td>
+                                <td class="p-2.5 font-bold ${st.s4FirstAttemptRight === true ? 'text-emerald-700' : st.s4FirstAttemptRight === false ? 'text-amber-700' : 'text-slate-400'}">
+                                    ${st.s4FirstAttemptRight === true ? '100%' : st.s4FirstAttemptRight === false ? '0%' : '—'}
+                                </td>
+                                <td class="p-2.5">
+                                    ${st.completed
+                                        ? '<span class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-100 text-emerald-800">مكتمل</span>'
+                                        : st.attempts > 0
+                                            ? '<span class="px-2 py-0.5 rounded-full text-[11px] bg-amber-100 text-amber-800">جاري</span>'
+                                            : '<span class="px-2 py-0.5 rounded-full text-[11px] bg-slate-100 text-slate-400">لم يبدأ</span>'}
+                                </td>
+                            </tr>
+                        `);
+                    });
+                });
+
+                const avgMs = completedCount > 0 ? totalTimeMs / completedCount : totalTimeMs;
+                document.getElementById('kpi-completed').textContent = completedCount;
+                document.getElementById('kpi-avg-time').textContent = formatTime(avgMs);
+                document.getElementById('kpi-errors').textContent = totalErrors;
+                document.getElementById('kpi-accuracy').textContent = accCount > 0 ? `${Math.round(accSum / accCount)}%` : '—';
+                document.getElementById('analytics-table-body').innerHTML = rows.join('');
+            }
+
+            function exportCSV() {
+                const headers = ['الاسم واللقب', 'القسم', 'المادة', 'الدرس', 'الزمن (ث)', 'المحاولات', 'الأخطاء', 'دقة المحاولة الأولى م4 (%)', 'مكتمل'];
+                const lines = [];
+                TRACKS.forEach(tr => {
+                    tr.topics.forEach(tp => {
+                        const st = getTopicState(tp.id);
+                        if (!st) return;
+                        lines.push([
+                            `"${(st.studentName || '').replace(/"/g, '""')}"`,
+                            `"${(st.studentClass || '').replace(/"/g, '""')}"`,
+                            `"${tr.fullName}"`,
+                            `"${tp.title}"`,
+                            Math.round(st.timeMs / 1000),
+                            st.attempts,
+                            st.errors,
+                            st.s4FirstAttemptRight === true ? '100' : (st.s4FirstAttemptRight === false ? '0' : ''),
+                            st.completed ? 'نعم' : 'لا'
+                        ].join(','));
+                    });
+                });
+                const csv = '\uFEFF' + headers.join(',') + '\n' + lines.join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `ISMIA_analytics_${new Date().toISOString().slice(0, 10)}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            function selectTrack(trackId) {
+                pauseCurrentTimer();
+                activeTrackId = trackId;
+                activeTopicId = getActiveTrack().topics[0].id;
+                currentStage = 0;
+                hideFeedback();
+                renderTrackTabs();
+                renderTopicPills();
+                renderStepper();
+                renderStage();
+                startTimerLoop();
+            }
+
+            function selectTopic(topicId) {
+                pauseCurrentTimer();
+                activeTopicId = topicId;
+                currentStage = 0;
+                hideFeedback();
+                renderTopicPills();
+                renderStepper();
+                renderStage();
+                startTimerLoop();
+            }
+
+            function goToStage(idx) {
+                currentStage = idx;
+                hideFeedback();
+                renderStepper();
+                renderStage();
+            }
+
+            // Init
+            window.addEventListener('DOMContentLoaded', () => {
+                loadStudentInfo();
+                initSessionState();
+
+                const studentModal = document.getElementById('student-modal');
+                const studentForm = document.getElementById('student-form');
+                const inputFullName = document.getElementById('input-full-name');
+                const inputClass = document.getElementById('input-student-class');
+                const studentError = document.getElementById('student-error');
+                const btnCloseStudent = document.getElementById('btn-close-student');
+
+                const openStudent = (allowClose) => {
+                    inputFullName.value = studentInfo.fullName;
+                    inputClass.value = studentInfo.studentClass;
+                    studentError.classList.add('hidden');
+                    btnCloseStudent.classList.toggle('hidden', !allowClose && !studentInfo.fullName);
+                    studentModal.classList.remove('hidden');
+                    inputFullName.focus();
+                };
+                const closeStudent = () => {
+                    if (!studentInfo.fullName || !studentInfo.studentClass) return;
+                    studentModal.classList.add('hidden');
+                };
+                document.getElementById('btn-open-student').addEventListener('click', () => openStudent(true));
+                btnCloseStudent.addEventListener('click', closeStudent);
+                studentModal.addEventListener('click', e => { if (e.target === studentModal) closeStudent(); });
+
+                studentForm.addEventListener('submit', e => {
+                    e.preventDefault();
+                    const fullName = inputFullName.value.trim();
+                    const studentClass = inputClass.value.trim();
+                    if (!fullName || !studentClass) {
+                        studentError.classList.remove('hidden');
+                        return;
+                    }
+                    studentError.classList.add('hidden');
+                    saveStudentInfo(fullName, studentClass);
+                    studentModal.classList.add('hidden');
+                    showFeedback(`مرحباً ${studentInfo.fullName} (${studentInfo.studentClass})! تم تسجيل بياناتك بنجاح.`, 'success');
+                });
+
+                document.getElementById('btn-switch-student').addEventListener('click', () => {
+                    inputFullName.value = '';
+                    inputClass.value = '';
+                    studentError.classList.add('hidden');
+                    inputFullName.focus();
+                });
+
+                document.getElementById('btn-switch-student').addEventListener('click', () => {
+                    inputFirst.value = '';
+                    inputLast.value = '';
+                    inputClass.value = '';
+                    inputFirst.focus();
+                });
+
+                const aboutModal = document.getElementById('about-modal');
+                const researcherModal = document.getElementById('researcher-modal');
+
+                const openAbout = () => aboutModal.classList.remove('hidden');
+                const closeAbout = () => aboutModal.classList.add('hidden');
+                document.getElementById('btn-open-about').addEventListener('click', openAbout);
+                document.getElementById('btn-close-about').addEventListener('click', closeAbout);
+                aboutModal.addEventListener('click', e => { if (e.target === aboutModal) closeAbout(); });
+
+                const openResearcher = () => {
+                    updateResearcherDashboard();
+                    researcherModal.classList.remove('hidden');
+                };
+                const closeResearcher = () => researcherModal.classList.add('hidden');
+                document.getElementById('btn-open-researcher').addEventListener('click', openResearcher);
+                document.getElementById('btn-close-researcher').addEventListener('click', closeResearcher);
+                researcherModal.addEventListener('click', e => { if (e.target === researcherModal) closeResearcher(); });
+
+                document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+                document.getElementById('btn-reset-all').addEventListener('click', () => {
+                    Object.keys(sessionState).forEach(k => delete sessionState[k]);
+                    initSessionState();
+                    currentStage = 0;
+                    hideFeedback();
+                    renderTopicPills();
+                    renderStepper();
+                    renderStage();
+                    updateResearcherDashboard();
+                    startTimerLoop();
+                });
+
+                document.getElementById('track-tabs').addEventListener('click', e => {
+                    const btn = e.target.closest('[data-action="select-track"]');
+                    if (btn) selectTrack(btn.dataset.trackId);
+                });
+
+                document.getElementById('topic-pills').addEventListener('click', e => {
+                    const btn = e.target.closest('[data-action="select-topic"]');
+                    if (btn) selectTopic(btn.dataset.topicId);
+                });
+
+                document.getElementById('stage-stepper').addEventListener('click', e => {
+                    const btn = e.target.closest('[data-action="go-stage"]');
+                    if (btn && !btn.disabled) goToStage(Number(btn.dataset.stage));
+                });
+
+                document.getElementById('stage-container').addEventListener('click', e => {
+                    const tp = getActiveTopic();
+                    const st = getTopicState(tp.id);
+
+                    const s1Btn = e.target.closest('[data-action="s1-click"]');
+                    if (s1Btn) {
+                        if (!st.s1Done.has(s1Btn.dataset.id)) {
+                            st.s1Done.add(s1Btn.dataset.id);
+                            st.attempts++;
+                            if (st.s1Done.size === tp.stage1.length) {
+                                showFeedback('ممتاز! ثبتَّ النواة الإدراكية بنجاح.', 'success');
+                            }
+                            renderStepper();
+                            renderStage();
+                        }
+                        return;
+                    }
+
+                    const s2Btn = e.target.closest('[data-action="s2-click"]');
+                    if (s2Btn) {
+                        if (!st.s2Done.has(s2Btn.dataset.id)) {
+                            st.s2Done.add(s2Btn.dataset.id);
+                            st.attempts++;
+                            if (st.s2Done.size === tp.stage2.length) {
+                                showFeedback('رائع! وسّعتَ شبكة المعاني والدلالات.', 'success');
+                            }
+                            renderStepper();
+                            renderStage();
+                        }
+                        return;
+                    }
+
+                    const s3Btn = e.target.closest('[data-action="s3-check"]');
+                    if (s3Btn) {
+                        const item = tp.stage3.items.find(x => x.id === s3Btn.dataset.id);
+                        const chosen = item.options[Number(s3Btn.dataset.idx)];
+                        st.attempts++;
+                        if (chosen === item.ans) {
+                            st.s3Solved[item.id] = true;
+                            if (Object.keys(st.s3Solved).length === tp.stage3.items.length) {
+                                showFeedback('اكتشاف رائع! ظهرت القاعدة المستنتَجة أسفله.', 'success');
+                            } else {
+                                hideFeedback();
+                            }
+                            renderStepper();
+                            renderStage();
+                        } else {
+                            st.errors++;
+                            st.s3Errors++;
+                            const box = document.getElementById(`s3-${item.id}`);
+                            if (box) {
+                                box.classList.remove('shake', 'border-red-400');
+                                void box.offsetWidth;
+                                box.classList.add('shake', 'border-red-400');
+                                setTimeout(() => box.classList.remove('border-red-400'), 700);
+                            }
+                            showFeedback('جرّب خياراً آخر وراقب الرابط المنطقي!', 'hint');
+                        }
+                        return;
+                    }
+
+                    const s4Btn = e.target.closest('[data-action="s4-check"]');
+                    if (s4Btn && !s4Btn.disabled) {
+                        const chosen = tp.stage4.options[Number(s4Btn.dataset.idx)];
+                        st.attempts++;
+                        if (chosen === tp.stage4.ans) {
+                            if (st.s4FirstAttemptRight === null) st.s4FirstAttemptRight = true;
+                            st.s4Done = true;
+                            showFeedback('أحسنت! طبّقتَ الشبكة المعرفية بنجاح.', 'success');
+                            renderStepper();
+                            renderStage();
+                        } else {
+                            if (st.s4FirstAttemptRight === null) st.s4FirstAttemptRight = false;
+                            st.errors++;
+                            const box = document.getElementById('s4-box');
+                            if (box) {
+                                box.classList.remove('shake', 'border-red-400');
+                                void box.offsetWidth;
+                                box.classList.add('shake', 'border-red-400');
+                                setTimeout(() => box.classList.remove('border-red-400'), 700);
+                            }
+                            showFeedback('فكّر في القاعدة التي استنتجتها وجرّب مرة أخرى!', 'hint');
+                        }
+                        return;
+                    }
+
+                    const navBtn = e.target.closest('[data-action="go-stage"]');
+                    if (navBtn && !navBtn.disabled) {
+                        goToStage(Number(navBtn.dataset.stage));
+                        return;
+                    }
+
+                    const finishBtn = e.target.closest('[data-action="finish-topic"]');
+                    if (finishBtn && !finishBtn.disabled) {
+                        pauseCurrentTimer();
+                        st.completed = true;
+                        renderTopicPills();
+                        goToStage(4);
+                        return;
+                    }
+
+                    const restartBtn = e.target.closest('[data-action="restart-topic"]');
+                    if (restartBtn) {
+                        sessionState[tp.id] = createTopicState(getActiveTrack().fullName, tp.title);
+                        renderTopicPills();
+                        goToStage(0);
+                        startTimerLoop();
+                        return;
+                    }
+
+                    const openResBtn = e.target.closest('[data-action="open-researcher"]');
+                    if (openResBtn) openResearcher();
+                });
+
+                renderTrackTabs();
+                renderTopicPills();
+                renderStepper();
+                renderStage();
+                startTimerLoop();
+
+                if (!studentInfo.fullName || !studentInfo.studentClass) {
+                    openStudent(false);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
